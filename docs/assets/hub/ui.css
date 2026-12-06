@@ -18,7 +18,8 @@ body.wx-embed .page-head .crumbs{display:none}
 .wx-h3{font-size:15px;margin:16px 0 8px;color:var(--muted);font-weight:600}
 .wx-swatches{display:flex;flex-wrap:wrap;gap:10px}
 .wx-swatch{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:13px;color:var(--muted);padding:6px;border:1px solid transparent;border-radius:4px}
-.wx-swatch input,.wx-opt input{position:absolute;opacity:0;pointer-events:none}
+.wx-swatch,.wx-opt{position:relative}
+.wx-swatch input,.wx-opt input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;left:0;top:0;margin:0}
 .wx-swatch i{display:block;width:46px;height:46px;border-radius:50%;border:2px solid var(--line)}
 .wx-swatch.on{border-color:var(--gold);color:var(--gold-bright)}
 .wx-swatch:focus-within,.wx-opt:focus-within{outline:2px solid var(--gold);outline-offset:2px}

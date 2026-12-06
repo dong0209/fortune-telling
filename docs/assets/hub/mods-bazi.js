@@ -173,8 +173,30 @@ function drawCg(st){
   if(!c){box.innerHTML='<p class="eyebrow"><span>稱骨</span>Bone Weight</p><p class="small">這個生辰查不到稱骨重量。</p>';return}
   box.innerHTML='<p class="eyebrow"><span>稱骨</span>Bone Weight</p><h2 style="font-size:18px;margin:0 0 4px">袁天罡稱骨</h2><div class="bz-cg"><b>'+esc(c.text)+'</b><span class="small muted">（'+c.qian+' 錢）</span></div>'+
     '<p class="small">農曆 '+esc(B.lunar.yearGz)+'年 '+(B.lunar.month<0?"閏":"")+Math.abs(B.lunar.month)+' 月 '+B.lunar.day+' 日 '+esc(B.lunar.timeZhi)+'時：年 '+c.parts.year+'＋月 '+c.parts.month+'＋日 '+c.parts.day+'＋時 '+c.parts.hour+' 錢</p>'+
-    (c.verse?'<blockquote class="zw-quote">'+esc(c.verse)+'</blockquote>':'<p class="small muted">稱骨歌訣各版本字句出入較大，本站校對完成前只列重量，不列歌訣。</p>')+
+    '<div id="bzCgVerse"><p class="small muted">歌訣載入中…</p></div>'+
     '<p class="small muted">稱骨是民間流傳的簡易算法，以農曆年月日時查表加總，僅供參考。閏月依月份數字查表。</p>';
+  chengguData().then(function(d){var host=$("bzCgVerse");if(host&&st.B===B)host.innerHTML=cgVerseHTML(d,c.qian)});
+}
+/* 稱骨歌訣：assets/data/chenggu.js（底本＋校對本逐句差異＋原創白話），延遲載入 */
+var CG_FILE="assets/data/chenggu.js", CG_DATA=null;
+function chengguData(){
+  if(CG_DATA)return Promise.resolve(CG_DATA);
+  return HUB.load(CG_FILE).then(function(){CG_DATA=(window.FT_DATA||{}).chenggu||null;return CG_DATA},function(){return null});
+}
+function cgVerseHTML(d,qian){
+  var it=d&&d.items?d.items.filter(function(x){return x.qian===qian})[0]:null;
+  if(!it)return '<p class="small muted">稱骨歌訣準備中。</p>';
+  var src={};(d.sources||[]).forEach(function(s){src[s.id]=s});
+  var link=function(s){return s?(s.url?'<a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.name)+'</a>':esc(s.name)):""};
+  var short={A:"紫微人生",C:"雲水人間"}, base=src[d.base];
+  var p=it.poem.map(esc);
+  var h='<blockquote class="zw-quote">'+p[0]+'，'+p[1]+'。<br>'+p[2]+'，'+p[3]+'。</blockquote>'+
+    '<p class="small"><b>白話：</b>'+esc(it.plain)+'</p>';
+  if(it.diff&&it.diff.length)h+='<p class="small muted">版本差異：'+it.diff.map(function(x){
+    return '第 '+x.line+' 句底本「'+esc(x.base)+'」，'+Object.keys(x.readings).map(function(k){return esc(short[k]||(src[k]&&src[k].name)||k)+'作「'+esc(x.readings[k])+'」'}).join("、");
+  }).join("；")+'。主文依底本，不混合改字。</p>';
+  if(it.note)h+='<p class="small muted">'+esc(it.note)+'</p>';
+  return h+'<p class="small muted">歌訣為民間流傳的公有領域文本，底本'+link(base)+'（簡體，本站轉為繁體字），校對本'+link(src.A)+'（男命歌訣）、'+link(src.C)+'；白話為本站原創說明。</p>';
 }
 function drawLink(st){
   var p=st.params;

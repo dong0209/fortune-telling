@@ -157,3 +157,10 @@
 .notice.soft{border-color:var(--line-gold)}
 .saved-pill{font-size:12px;color:var(--jade)}
 @media print{.bottom-nav,.top-nav,#account,#sky{display:none!important}}
+/* 手機（窄螢幕）共用：表格縮小留白、下拉不超寬；寬表格一律放 .tscroll 局部捲動，不讓整頁左右捲 */
+@media (max-width:640px){
+  th,td{padding:6px 7px}
+  .tscroll{-webkit-overflow-scrolling:touch;max-width:100%}
+  .toolbar select,.toolbar input{max-width:100%;min-width:0}
+  a.btn-line{display:inline-block;text-align:center;text-decoration:none}
+}

@@ -97,6 +97,82 @@
 .zw-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 16px}
 .zw-shows{display:flex;flex-wrap:wrap;gap:4px 16px}
 .zw-flytbl td,.zw-flytbl th{font-size:12.5px}
+/* 手機精簡盤下方的宮位完整星曜（桌機隱藏） */
+.zw-mdetail{display:none}
+.zw-md-hd{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;margin-bottom:4px}
+.zw-md-hd b{font-family:var(--f-display);font-size:16px;color:var(--gold-bright)}
+.zw-md-hd span{font-size:12.5px;color:var(--ink)}
+.zw-md-hd small{font-size:11.5px}
+.zw-md-row{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:6px;padding:3px 0;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.55}
+.zw-md-lb{color:var(--gold);font-size:12px}
+.zw-md-v .zw-s{font-size:13.5px;color:var(--ink);margin-right:8px;white-space:normal}
+.zw-md-v .zw-major{font-family:var(--f-display);font-size:15px;font-weight:700;color:var(--gold-bright)}
+.zw-md-v .zw-adj{color:var(--muted)}
+.zw-md-v .zw-br{font-size:11px}
+.zw-md-v [class^="zw-fly-"]{display:inline-block;margin-right:6px}
+
+/* ---------- 紫微：窄螢幕（手機）精簡盤 ----------
+ * 4×4 盤不再設最小寬度；宮內只留主星（含亮度、四化）、帶四化的輔星、運限宮名與大限歲數，
+ * 其餘星曜在盤下方「完整星曜」區；三方四正、立太極仍是點宮位操作。 */
+@media (max-width:640px){
+  .zw-boardbox.pad{padding:8px 6px}
+  .zw-board{min-width:0;gap:2px;grid-template-rows:repeat(4,minmax(92px,auto))}
+  .zw-pal{min-height:92px;padding:3px 3px 2px;gap:1px;font-size:11px;min-width:0;overflow:hidden}
+  .zw-hd{flex-wrap:wrap;gap:0 2px;padding-bottom:1px}
+  .zw-pn{font-size:12.5px}
+  .zw-gz{font-size:10px}
+  .zw-orig,.zw-body{font-size:10px;padding:0 1px}
+  .zw-board .zw-s{margin-right:2px;white-space:normal;flex-wrap:wrap}
+  .zw-board div.zw-major{display:flex;flex-wrap:wrap;gap:0 3px;line-height:1.25}
+  .zw-board .zw-major .zw-s{font-size:13.5px;margin-right:0}
+  .zw-board .zw-major.zw-empty{font-size:11px}
+  .zw-board div.zw-minor{line-height:1.25}
+  .zw-board .zw-minor .zw-s{font-size:11.5px}
+  .zw-board .zw-minor .zw-s:not(.zw-hua){display:none}
+  .zw-board div.zw-adj,.zw-board .zw-gods,.zw-board .zw-flow{display:none}
+  .zw-pal .mu{font-size:10px;padding:0 2px;margin-left:1px}
+  .zw-br{font-size:10px;margin-left:0}
+  .zw-self,.zw-fh{font-size:10px;padding:0 1px;margin-left:1px}
+  .zw-fly{font-size:10px;gap:0 2px;margin-top:1px}
+  .zw-fly span{padding:0 1px}
+  .zw-tomark{font-size:10px;line-height:1.2}
+  .zw-ft{font-size:10px;justify-content:flex-end;gap:2px;flex-wrap:wrap}
+  .zw-ln{font-size:10px;padding:0 2px}
+  /* 中宮 */
+  .zw-center{padding:4px 3px;gap:2px !important;line-height:1.3}
+  .zw-cn{font-size:10.5px}
+  .zw-five{font-size:14px}
+  .zw-center .small{font-size:11px}
+  .zw-pills{flex-wrap:wrap;gap:2px}
+  .zw-pc{min-width:28px;padding:1px 3px}
+  .zw-pc b{font-size:14px}
+  .zw-pc small{font-size:10px}
+  /* 教學盤：手機上字級略降，避免宮格爆開 */
+  .zw-v-teach .zw-major .zw-s{font-size:14.5px}
+  .zw-v-teach .zw-minor .zw-s{font-size:12px}
+  .zw-v-teach .zw-pn{font-size:13.5px}
+  .zw-v-teach .zw-br{font-size:10.5px}
+  .zw-wx{font-size:10px;padding:0 1px;margin-left:1px}
+  /* 完整星曜區顯示 */
+  .zw-mdetail{display:block;margin-top:8px;padding:8px 8px 4px;border:1px solid var(--line-gold,var(--line));border-radius:3px;background:var(--sunk)}
+  /* 運限列、工具列：按鈕加大、下拉不超寬 */
+  .zw-lvtabs .zw-chip{padding:6px 10px;font-size:13.5px}
+  .zw-strip .zw-chip{padding:5px 9px}
+  .zw-strip-lb{min-width:40px}
+  .zw-bar{align-items:stretch}
+  .zw-opts{width:100%}
+  .zw-opts label{display:flex;align-items:center;gap:6px;flex:1 1 100%}
+  .zw-opts select,.zw-case select{flex:1;min-width:0;max-width:100%}
+  .zw-opts .btn-line,.zw-opts .btn-gold{flex:1 1 40%;text-align:center;text-decoration:none;padding-left:8px;padding-right:8px}
+  /* 八字頁共用 zw-bar／zw-opts */
+  .bz-yun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+  .bz-yun div{padding:6px 4px;min-width:0}
+  .bz-ss button{font-size:11.5px;padding:3px 6px}
+  .bz-rev input{min-width:0;max-width:none}
+  .bz-ws .meter-row{grid-template-columns:76px 1fr 52px}
+  .zw-rules{grid-template-columns:minmax(0,1fr)}
+  .zw-tmp input,.zw-tmp select{flex:1 1 120px;min-width:0}
+}
 
 /* ---------- 八字 ---------- */
 .bz-ss{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px;min-height:18px}

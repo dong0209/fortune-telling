@@ -22,7 +22,7 @@
 .al-pre{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 6px}
 .al-pre .check{margin:0}
 .al-rmf{display:grid;grid-template-columns:minmax(140px,2fr) repeat(4,minmax(80px,1fr)) auto;gap:4px 10px;align-items:end;margin-top:10px}
-@media (max-width:640px){.al-rmf{grid-template-columns:repeat(2,minmax(0,1fr))}.al-cal a{min-height:54px;font-size:10px}}
+@media (max-width:640px){.al-rmf{grid-template-columns:repeat(2,minmax(0,1fr))}.al-cal a{min-height:54px;font-size:11px;padding-left:3px;padding-right:2px}}
 
 /* ---------- 風水羅盤 ---------- */
 .fs-top{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:4px 14px;align-items:end}

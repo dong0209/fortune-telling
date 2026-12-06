@@ -62,3 +62,8 @@ svg text[data-wi]:hover{text-decoration:underline}
   .hd-card .hd-body{grid-column:1/-1;order:-1}
   .qz-top{grid-template-columns:1fr}
 }
+/* 手機：可點的標籤加大觸控範圍 */
+@media (max-width:640px){
+  .west-term.tag,.west-term.hd-g{padding:5px 10px}
+  .hd-card{padding:10px 8px}
+}

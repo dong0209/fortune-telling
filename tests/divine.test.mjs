@@ -82,6 +82,83 @@ test("報數、字數、類象方位、手動起卦的卦象計算", () => {
   assert.deepEqual(I.valuesFromCast([1, 0, 1, 0, 1, 0], [2, 6]), [7, 6, 7, 8, 7, 6]);
 });
 
+/* ---------------- 筆畫起卦（vendor/strokes.js，取自 Unicode Unihan） ---------------- */
+const STK = require("../docs/assets/vendor/strokes.js");
+I.useStrokes(STK);
+const strokesOf = (s, opt) => Array.from(s).map((ch) => I.strokesOf(ch, opt).n);
+
+test("筆畫資料：編碼完整、收常用繁簡字", () => {
+  const un = (s) => s.replace(/~([0-9a-z]+)\./g, (m, l) => "0".repeat(parseInt(l, 36)));
+  assert.equal(STK.base, 0x4e00);
+  assert.equal(un(STK.m).length, 0x9fff - 0x4e00 + 1);
+  assert.equal(un(STK.k).length, 0x9fff - 0x4e00 + 1);
+  const n = [...un(STK.m)].filter((c) => c !== "0").length;
+  assert.ok(n >= 15000 && n <= 17000, `收字 ${n}`);
+  // 常用繁體、簡體字都要查得到
+  for (const ch of "的一是不了人我在有他這個們中來上大為和國地到以說時要就出會可也你對生能而子那得於著下自之年過發後作里用道行所然家種事成方多經麼去法學如都同現當沒動面起看定天分還進好小部其些主樣理心她本前開但因只從想實日军这个们说时后发经么学") assert.ok(I.strokesOf(ch).n > 0, ch);
+  // 非 CJK 基本區或罕用字回傳 null
+  assert.equal(I.strokesOf("A").n, null);
+  assert.equal(I.strokesOf("𠀀").n, null);
+});
+
+test("現代筆畫依 Unihan 18.0 kTotalStrokes：國 11、龍 16、水 4、明 8、草 10、花 8、骨 10", () => {
+  assert.deepEqual(strokesOf("國龍水明草花骨"), [11, 16, 4, 8, 10, 8, 10]);
+  assert.deepEqual(strokesOf("国龙"), [8, 5]); // 簡體字用自己的筆畫
+  assert.equal(I.strokesOf("國").src, "modern");
+});
+
+test("康熙筆畫：康熙部首原形筆畫＋kRSKangXi 部外筆畫（Unihan 15.0：江 85.3、陳 170.8、郭 163.8、草 140.6、王 96.-1、國 31.8）", () => {
+  const kx = { mode: "kangxi" };
+  // 水 4＋3、阜 8＋8、邑 7＋8、艸 6＋6、玉 5－1、囗 3＋8
+  assert.deepEqual(strokesOf("江陳郭草王國", kx), [7, 16, 15, 12, 4, 11]);
+  // 簡化字改取繁體字的康熙筆畫
+  assert.equal(I.strokesOf("陈", kx).n, 16);
+  assert.equal(I.strokesOf("陈", kx).src, "kangxi");
+  // 數字預設依字義計，可關閉
+  assert.deepEqual(strokesOf("四五六七八九十", kx), [4, 5, 6, 7, 8, 9, 10]);
+  assert.equal(I.strokesOf("四", kx).src, "numeral");
+  assert.equal(I.strokesOf("四", { mode: "kangxi", numerals: false }).n, 5); // 囗 3＋2
+  assert.equal(I.strokesOf("四").n, 5); // 現代筆畫不受影響
+});
+
+test("梅花筆畫起卦：《梅花易數》卷一西林寺牌額占（西 7 畫、林 8 畫得山地剝三爻動；林添兩勾 10 畫得山澤損五爻動變中孚）", () => {
+  let R = I.meihuaByStrokes([7, 8], Z("子"));
+  assert.equal(R.hex.full, "山地剝"); assert.equal(R.moving, 3); assert.equal(R.changed.full, "艮為山");
+  assert.deepEqual(R.strokes, { rule: "halves", split: 1, up: 7, lo: 8, total: 15, mv: 15 });
+  R = I.meihuaByStrokes([7, 10], Z("子"));
+  assert.equal(R.hex.full, "山澤損"); assert.equal(R.moving, 5); assert.equal(R.changed.full, "風澤中孚");
+  // 動爻加時辰（選項）：15＋申時 9＝24→6
+  assert.equal(I.meihuaByStrokes([7, 8], Z("申"), { addHour: true }).moving, 6);
+});
+
+test("梅花筆畫起卦：兩字上下、三字一上二下、多字平分上少下多；一字左右分或比照報一數（正推）", () => {
+  // 「國龍」現代筆畫 11、16：上 11→3 離、下 16→8 坤、動爻 27→3
+  let R = I.meihuaByStrokes(strokesOf("國龍"), Z("子"));
+  assert.equal(R.hex.full, "火地晉"); assert.equal(R.moving, 3);
+  assert.equal(I.meihuaByStrokes(strokesOf("國龍"), Z("子"), { addHour: true }).moving, 4); // 27＋1
+  // 三字 3、4、5：上卦一字 3 離、下卦二字 9→1 乾、動爻 12→6
+  R = I.meihuaByStrokes([3, 4, 5], 0);
+  assert.equal(R.hex.full, "火天大有"); assert.equal(R.moving, 6); assert.equal(R.strokes.split, 1);
+  // 四字 1、2、3、4：上 3 離、下 7 艮、動爻 10→4
+  R = I.meihuaByStrokes([1, 2, 3, 4], 0);
+  assert.equal(R.hex.full, "火山旅"); assert.equal(R.moving, 4);
+  // 五字各 1 畫：上二字 2 兌、下三字 3 離、動爻 5（與字數起卦五字一致）
+  R = I.meihuaByStrokes([1, 1, 1, 1, 1], 0);
+  assert.equal(R.hex.full, "澤火革"); assert.equal(R.moving, 5);
+  // 一字 8 畫、子時：上 8 坤、下 8＋1＝9→1 乾、動爻 9→3
+  R = I.meihuaByStrokes([8], Z("子"));
+  assert.equal(R.hex.full, "地天泰"); assert.equal(R.moving, 3); assert.equal(R.strokes.rule, "single");
+  // 一字古法：「明」左半 4、右半 4 → 震為雷，全字 8 畫動二爻
+  R = I.meihuaByStrokes([8], Z("子"), { left: 4 });
+  assert.equal(R.hex.full, "震為雷"); assert.equal(R.moving, 2); assert.equal(R.strokes.rule, "leftRight");
+  assert.throws(() => I.meihuaByStrokes([], 0));
+  assert.throws(() => I.meihuaByStrokes([0, 3], 0));
+  assert.throws(() => I.meihuaByStrokes([8], 0, { left: 8 }));
+  // 存成六爻：本卦＋動爻轉 6/7/8/9
+  R = I.meihuaByStrokes([7, 8], 0);
+  assert.deepEqual(I.valuesFromCast(R.hex.lines, R.moving), [8, 8, 6, 8, 8, 7]);
+});
+
 test("伏神：本宮首卦取伏——天風姤妻財寅木伏二爻亥水下、地天泰父母巳火伏二爻寅木下", () => {
   const gou = I.liuyao([8, 7, 7, 7, 7, 7], ctx("甲子", "寅"));
   assert.equal(gou.fushen.length, 1);

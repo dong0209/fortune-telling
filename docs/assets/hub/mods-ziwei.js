@@ -104,7 +104,7 @@ HUB.register("ziwei",{title:"紫微斗數",cat:"chart",icon:"紫",isNew:true,des
     '<button type="button" class="btn-line" id="zwGear" aria-expanded="false" aria-controls="zwSet">⚙ 安星規則</button><button type="button" class="btn-gold" id="zwShot">存成圖片</button></div></div>'+
     '<section class="panel-box pad zw-settings" id="zwSet" hidden></section>'+
     '<section class="panel-box pad zw-flowbox" id="zwFlow"></section>'+
-    '<section class="panel-box pad zw-boardbox" data-share><div class="zw-scroll"><div class="zw-board" id="zwBoard"></div></div><p class="small muted zw-hint" id="zwHint"></p></section>'+
+    '<section class="panel-box pad zw-boardbox" data-share><div class="zw-scroll"><div class="zw-board" id="zwBoard"></div></div><div class="zw-mdetail wx-noshot" id="zwDetail" aria-live="polite"></div><p class="small muted zw-hint" id="zwHint"></p></section>'+
     '<div class="grid2"><section class="panel-box pad" id="zwInfo"></section><section class="panel-box pad" id="zwGeju"></section></div>'+
     '<section class="panel-box pad" id="zwRead"></section><dialog id="zwDlg" class="zw-dlg"></dialog>');
   el.querySelectorAll(".zw-views [data-v]").forEach(function(b){b.addEventListener("click",function(){st.view=b.dataset.v;el.querySelectorAll(".zw-views [data-v]").forEach(function(x){x.setAttribute("aria-selected",String(x===b))});syncUrl(st);draw(st)})});
@@ -165,7 +165,9 @@ function drawHint(st){
 }
 function starHTML(st,s,flowHua){
   var teach=st.view==="teach", t=s.name;
-  var h='<span class="zw-s zw-'+s.cat+'"';
+  /* zw-hua：帶生年四化、自化或運限四化的星，手機精簡盤只留主星與這類輔星 */
+  var hua=s.sihua||(s.selfOut&&s.selfOut.length)||(s.selfIn&&s.selfIn.length)||flowHua[s.name];
+  var h='<span class="zw-s zw-'+s.cat+(hua?" zw-hua":"")+'"';
   var tip=[];if(s.brightness)tip.push("亮度："+s.brightness);if(s.wx)tip.push("五行："+(Z.STAR_WX_NOTE[s.name]||s.wx));if(s.sihua)tip.push("生年化"+s.sihua);
   (s.selfOut||[]).forEach(function(x){tip.push("離心自化"+x)});(s.selfIn||[]).forEach(function(x){tip.push("向心自化"+x)});
   if(flowHua[s.name])tip.push(flowHua[s.name].label+"化"+flowHua[s.name].hua);
@@ -206,6 +208,22 @@ function drawBoard(st){
   }).join("");
   $("zwBoard").className="zw-board zw-v-"+st.view;
   $("zwBoard").innerHTML=cells+centerHTML(st);
+  drawDetail(st,flowHua,tnames);
+}
+/* 手機精簡盤：盤下方展開所選宮位（未選時為命宮）的完整星曜；桌機版由 CSS 隱藏 */
+function drawDetail(st,flowHua,tnames){
+  var box=$("zwDetail");if(!box)return;
+  var C=st.C, L=st.L&&!st.L.none?st.L:null, i=st.sel!=null?st.sel:C.soulIdx, p=C.palaces[i], by={};
+  var names=C.palaces.map(function(x){return x.name}), nm=tnames?tnames[i]:p.name;
+  p.stars.forEach(function(s){(by[s.cat]=by[s.cat]||[]).push(s)});
+  function row(lb,html){return html?'<div class="zw-md-row"><span class="zw-md-lb">'+lb+'</span><span class="zw-md-v">'+html+'</span></div>':""}
+  function stars(cat){return by[cat]?by[cat].map(function(s){return starHTML(st,s,flowHua)}).join(""):""}
+  var gods=["cs12","bs12","jq12","sq12"].filter(function(c){return by[c]}).map(function(c){return esc(by[c][0].name)}).join("、");
+  var fl=L&&L.stars&&L.stars[i]&&L.stars[i].length?L.stars[i].map(function(s){return esc(s.name)}).join("、"):"";
+  var fly=p.fly.map(function(f){return '<span class="zw-fly-'+f.hua+'">'+f.hua+'：'+esc(f.star)+'→'+(f.to>=0?esc(shortOf(names[f.to])):"—")+'</span>'}).join(" ");
+  box.innerHTML='<div class="zw-md-hd"><b>'+esc(nm)+'</b>'+(nm!==p.name?'<small>（'+esc(p.name)+'）</small>':"")+'<span>'+esc(p.stem+p.branch)+(p.isBody?"・身宮":"")+(p.decadal?"・大限 "+p.decadal[0]+"–"+p.decadal[1]:"")+(L&&L.names?"・"+esc(L.label)+esc(L.names[i]):"")+'</span>'+
+    '<small class="muted">'+(st.sel!=null?"完整星曜":"命宮完整星曜（點宮位切換）")+'</small></div>'+
+    row("主星",stars("major")||'<span class="muted">空宮，借對宮主星</span>')+row("輔星",stars("minor"))+row("雜曜",stars("adj"))+row("運限星",fl)+row("神煞",gods)+row("宮干化",fly);
 }
 function centerHTML(st){
   /* 中宮四柱用八字排法（年柱立春、月柱節氣），與八字頁一致；八字算不出時退回 iztro 的干支 */

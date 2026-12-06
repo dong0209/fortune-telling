@@ -305,6 +305,55 @@ function meihuaByChars(n,hourZhi,opt){
   opt=opt||{};if(!(n>=2))throw new Error("字數起卦至少要兩個字");
   var u=Math.floor(n/2), l=n-u;return meihua(u,l,n+(opt.addHour?(hourZhi||0)+1:0),opt);
 }
+/* ---------- 筆畫起卦 ----------
+ * 筆畫資料：assets/vendor/strokes.js（全域 FT_STROKES，取自 Unicode Unihan，延遲載入）。useStrokes(S) 可注入，未注入時取全域 FT_STROKES。
+ * mode：modern＝現代筆畫（Unihan kTotalStrokes，預設）；kangxi＝康熙筆畫（康熙部首原形筆畫＋《康熙字典》部外筆畫，資料 Unihan kRSKangXi）。
+ * 康熙筆畫時，一到十預設依字義計（一＝1…十＝10，命名學通行算法），numerals:false 可關。 */
+var STK_ALPHA="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", STK_SRC=null, STK=null;
+var NUM_STROKE={"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10};
+function useStrokes(S){STK_SRC=S||null;STK=null;return STK_SRC}
+function strokeTable(){
+  var S=STK_SRC||g.FT_STROKES;if(!S||!S.m)return null;
+  if(STK&&STK.src===S)return STK;
+  var un=function(s){return String(s||"").replace(/~([0-9a-z]+)\./g,function(m,l){return new Array(parseInt(l,36)+1).join("0")})};
+  STK={src:S,base:S.base,m:un(S.m),k:un(S.k)};return STK;
+}
+function hasStrokes(){return !!strokeTable()}
+/* 回傳 {ch,n,src}：src＝modern／kangxi／numeral／fallback（無康熙資料改用現代筆畫）；查不到時 n 為 null */
+function strokesOf(ch,opt){
+  opt=opt||{};var T=strokeTable();if(!T)throw new Error("筆畫資料尚未載入");
+  ch=String(ch||"").charAt(0);var i=ch?ch.charCodeAt(0)-T.base:-1;
+  var m=i>=0&&i<T.m.length?STK_ALPHA.indexOf(T.m.charAt(i)):0;
+  if(opt.mode==="kangxi"){
+    if(opt.numerals!==false&&NUM_STROKE[ch])return {ch:ch,n:NUM_STROKE[ch],src:"numeral"};
+    var k=i>=0&&i<T.k.length?STK_ALPHA.indexOf(T.k.charAt(i)):0;
+    if(k>0)return {ch:ch,n:k,src:"kangxi"};
+    return m>0?{ch:ch,n:m,src:"fallback"}:{ch:ch,n:null,src:null};
+  }
+  return m>0?{ch:ch,n:m,src:"modern"}:{ch:ch,n:null,src:null};
+}
+/* 依《梅花易數》卷一「字占」「一字占至十一字占」與「西林寺牌額占」：
+ * 兩字：上字筆畫為上卦、下字筆畫為下卦；三字：一字為上卦、二字為下卦；更多字：字數平分，單數時上卦少一字（天輕地重），各取筆畫總和。
+ * 動爻：上下卦筆畫總數除以 6 取餘。牌額占例（西 7 畫、林 8 畫，總 15 動三爻）未加時，所以預設不加；opt.addHour 可加時辰數。
+ * 一字：古法以楷書左半筆畫為上卦、右半為下卦、全字筆畫取爻（opt.left＝左半筆畫）；沒給左半時比照「報一個數」：筆畫為上卦，筆畫＋時辰數為下卦與動爻。
+ * 原書四到十字改用平上去入四聲、十一字以上改用字數；本站沒有古四聲資料，四字以上仍以筆畫計（今人常見做法），要照古法可改用字數起卦。 */
+function meihuaByStrokes(counts,hourZhi,opt){
+  opt=opt||{};counts=(counts||[]).map(Number);
+  if(!counts.length)throw new Error("請至少輸入一個字");
+  if(counts.some(function(n){return !(n>=1&&n<100&&n%1===0)}))throw new Error("每個字的筆畫都要是 1～99 的整數");
+  var h=(hourZhi||0)+1, total=counts.reduce(function(a,b){return a+b},0), R, info;
+  if(counts.length===1){
+    var left=opt.left==null||opt.left===""?0:+opt.left;
+    if(left){
+      if(!(left>=1&&left<total&&left%1===0))throw new Error("左半部筆畫要是比全字筆畫小的正整數");
+      info={rule:"leftRight",split:0,up:left,lo:total-left,total:total,mv:total+(opt.addHour?h:0)};
+    }else info={rule:"single",split:0,up:total,lo:total+h,total:total,mv:total+h};
+  }else{
+    var u=Math.floor(counts.length/2), up=counts.slice(0,u).reduce(function(a,b){return a+b},0);
+    info={rule:"halves",split:u,up:up,lo:total-up,total:total,mv:total+(opt.addHour?h:0)};
+  }
+  R=meihua(info.up,info.lo,info.mv,opt);R.strokes=info;return R;
+}
 /* 類象方位：物象取上卦、來的方位取下卦，兩卦數加時數為動爻 */
 function meihuaByImage(upKey,loKey,hourZhi,opt){return meihua(upKey,loKey,upKey+loKey+(hourZhi||0)+1,opt)}
 /* 把「本卦＋一個動爻」換成六爻的 6/7/8/9 */
@@ -355,6 +404,7 @@ FT.iching={meihua:meihua,meihuaByTime:meihuaByTime,TRI:TRI,KW:KW,NAMES:NAMES,REA
   dayanLine:dayanLine,dayanCast:dayanCast,wangShuai:wangShuai,changSheng:changSheng,jinTui:jinTui,lineReading:lineReading,lineStrength:lineStrength,
   POS_NAME:POS_NAME,LIUSHEN:LIUSHEN,QIN_HINT:QIN_HINT,SHEN_HINT:SHEN_HINT,REL_NAME:REL_NAME,TRI_IMAGE:TRI_IMAGE,TRI_DIR:TRI_DIR,
   cuoLines:cuoLines,zongLines:zongLines,meihuaByNumbers:meihuaByNumbers,meihuaByChars:meihuaByChars,meihuaByImage:meihuaByImage,
+  useStrokes:useStrokes,hasStrokes:hasStrokes,strokesOf:strokesOf,meihuaByStrokes:meihuaByStrokes,
   valuesFromCast:valuesFromCast,valuesFromPair:valuesFromPair,zhouyiFind:zhouyiFind,zhouyiFields:zhouyiFields,zhouyiDiffs:zhouyiDiffs,yaoTitle:yaoTitle};
 if(typeof module!=="undefined"&&module.exports)module.exports=FT;
 })(typeof globalThis!=="undefined"?globalThis:this);

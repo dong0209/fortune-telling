@@ -1,5 +1,5 @@
 /* 占卜類：塔羅、雷諾曼、盧恩、求籤擲筊、六爻、梅花易數
- * 第二期：六爻七種起卦、伏神與逐爻直指、周易原文；梅花五種起卦與錯綜卦氣；塔羅親手洗切挑牌與占卜卡；所有占卜可存成卦例 */
+ * 第二期：六爻八種起卦、伏神與逐爻直指、周易原文；梅花六種起卦（含筆畫起卦，筆畫資料 vendor/strokes.js 延遲載入）與錯綜卦氣；塔羅親手洗切挑牌與占卜卡；所有占卜可存成卦例 */
 (function(){
 var C=FT.core, esc=HUB.esc, I=FT.iching, D=FT.draw;
 var ROMAN=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI","XVII","XVIII","XIX","XX","XXI"];
@@ -359,12 +359,77 @@ function castPanelsHTML(p){
     '<div data-p="num" hidden><div class="inline-form"><div class="field"><label for="'+p+'Num">心中浮現的數字（一到三個，用空白或逗號隔開）</label><input id="'+p+'Num" inputmode="numeric" placeholder="例如 7 15"></div><button class="btn-gold" type="button" data-go="num">起卦</button></div>'+
     '<label class="check"><input type="checkbox" id="'+p+'NumH" checked>兩個數時，動爻再加時辰數</label><p class="small muted">一個數：上卦取該數，下卦與動爻取「該數＋時辰數」。兩個數：第一數上卦、第二數下卦，相加（可再加時辰數）取動爻。三個數：前兩數取上下卦，三數總和取動爻。</p></div>'+
     '<div data-p="char" hidden><div class="inline-form"><div class="field"><label for="'+p+'Chr">寫下一句話或幾個字（只算漢字）</label><input id="'+p+'Chr" maxlength="60" placeholder="例如：今天適合談合作嗎"></div><button class="btn-gold" type="button" data-go="char">起卦</button></div>'+
-    '<p class="small muted">目前 <b id="'+p+'ChrN">0</b> 個字。<label class="check" style="display:inline-flex"><input type="checkbox" id="'+p+'ChrH">動爻再加時辰數</label></p><p class="small muted">採「字數起卦」：字數平分為上下卦，單數時上卦少一字（天輕地重），總字數除以 6 取動爻。本站沒有內建可靠的筆畫資料，所以不做筆畫起卦；想用筆畫，可以自己數好前後兩半的筆畫數，改用「報數」輸入兩個數。</p></div>'+
+    '<p class="small muted">目前 <b id="'+p+'ChrN">0</b> 個字。<label class="check" style="display:inline-flex"><input type="checkbox" id="'+p+'ChrH">動爻再加時辰數</label></p><p class="small muted">採「字數起卦」：字數平分為上下卦，單數時上卦少一字（天輕地重），總字數除以 6 取動爻。想用每個字的筆畫起卦，請改用「筆畫」分頁。</p></div>'+
+    '<div data-p="stroke" hidden><div class="inline-form"><div class="field"><label for="'+p+'Stk">寫下一個字、名字或一句話（只算漢字）</label><input id="'+p+'Stk" maxlength="30" placeholder="例如：西林"></div><button class="btn-gold" type="button" data-go="stroke">起卦</button></div>'+
+    '<div class="form-grid dv-stk-opts"><div class="field"><label for="'+p+'StkM">筆畫算法</label><select id="'+p+'StkM"><option value="modern">現代筆畫（預設）</option><option value="kangxi">康熙筆畫（部首還原）</option></select></div>'+
+    '<div class="field" id="'+p+'StkLW" hidden><label for="'+p+'StkL">只有一個字時：左半部筆畫（選填）</label><input id="'+p+'StkL" inputmode="numeric" maxlength="2" placeholder="例如「明」左半「日」填 4"></div></div>'+
+    '<p class="small" style="margin:6px 0"><label class="check" style="display:inline-flex"><input type="checkbox" id="'+p+'StkH">動爻再加時辰數</label> <label class="check" style="display:inline-flex" id="'+p+'StkNW" hidden><input type="checkbox" id="'+p+'StkN" checked>康熙筆畫時，一到十依字義計（一＝1…十＝10）</label></p>'+
+    '<div class="dv-stk" id="'+p+'StkList" aria-live="polite"></div>'+
+    '<details class="small muted dv-stk-rule"><summary>筆畫起卦的規則與資料來源</summary>'+
+    '<p>依《梅花易數》卷一「字占」：兩個字，上字筆畫為上卦、下字筆畫為下卦；三個字，一字為上卦、二字為下卦；更多字時字數平分，單數時上卦少一字（天輕地重），各取筆畫總和。動爻取上下卦筆畫總數除以 6 的餘數；書中「西林寺牌額」一例（西 7 畫、林 8 畫，總 15 畫動三爻）沒有加時辰，所以預設不加，也可勾選加上時辰數（有些流派這樣做）。</p>'+
+    '<p>只有一個字時，古法以楷書左半為上卦、右半為下卦、全字筆畫取動爻：在上面填入左半部筆畫即可；不填則比照「報一個數」：筆畫為上卦，筆畫加時辰數為下卦與動爻。原書四到十字改用平上去入四聲、十一字以上用字數計；本站沒有可靠的古四聲資料，四字以上仍以筆畫計（今人常見做法），想照古法可改用「字數」分頁。</p>'+
+    '<p>現代筆畫取自 Unicode 漢字資料庫 Unihan 的總筆畫（kTotalStrokes）。康熙筆畫依《康熙字典》部首與部外筆畫（Unihan kRSKangXi）計算，部首還原成原字，例如氵算「水」4 畫、扌算「手」4 畫、艹算「艸」6 畫、左阝算「阜」8 畫、右阝算「邑」7 畫；簡化字改用對應繁體字的康熙筆畫。各家命名書對個別字的算法不完全相同，資料庫也可能與你習慣的寫法有出入，每個字的筆畫都可以在上方直接修改。</p></details></div>'+
     '<div data-p="image" hidden><div class="form-grid"><div class="field"><label for="'+p+'ImU">看到的人事物（類象，取上卦）</label><select id="'+p+'ImU">'+[1,2,3,4,5,6,7,8].map(function(k){return '<option value="'+k+'">'+I.TRI[k].n+'：'+I.TRI_IMAGE[k]+'</option>'}).join("")+'</select></div>'+
     '<div class="field"><label for="'+p+'ImD">從哪個方位來（取下卦）</label><select id="'+p+'ImD">'+DIR_ORDER.map(function(k){return '<option value="'+k+'">'+I.TRI_DIR[k]+'（'+I.TRI[k].n+'）</option>'}).join("")+'</select></div></div>'+
     '<button class="btn-gold" type="button" data-go="image">起卦</button><p class="small muted">外應起卦：先看到的人事物取上卦，它所在或來的方位依後天八卦取下卦，兩卦數加時辰數取動爻。</p></div>';
 }
-function castPanelsBind(p){var c=$(p+"Chr");if(c)c.addEventListener("input",function(){$(p+"ChrN").textContent=hanCount(c.value)})}
+function castPanelsBind(p){var c=$(p+"Chr");if(c)c.addEventListener("input",function(){$(p+"ChrN").textContent=hanCount(c.value)});strokeBind(p)}
+/* ---------- 筆畫起卦：筆畫資料延遲載入，每個字的筆畫可手動修改 ---------- */
+var STROKES_SRC="assets/vendor/strokes.js", STK_MODE_NAME={modern:"現代筆畫",kangxi:"康熙筆畫"};
+function hanChars(s){return Array.from(s||"").filter(function(ch){return HAN.test(ch)})}
+function loadStrokes(){return I.hasStrokes()?Promise.resolve(true):HUB.load(STROKES_SRC).then(function(){return I.hasStrokes()})}
+function strokeBind(p){
+  var inp=$(p+"Stk");if(!inp)return;
+  var list=$(p+"StkList"), modeSel=$(p+"StkM"), r=rules(), edits={}, state={ready:false,failed:false};
+  if(r.strokeMode==="kangxi")modeSel.value="kangxi";
+  function key(ch){return modeSel.value+":"+($(p+"StkN").checked?"n":"")+ch}
+  function draw(){
+    var chars=hanChars(inp.value).slice(0,30), kx=modeSel.value==="kangxi";
+    $(p+"StkLW").hidden=chars.length!==1;$(p+"StkNW").hidden=!kx;
+    if(!chars.length){list.innerHTML=state.failed?'<p class="small" style="color:var(--cinnabar)">筆畫資料載入失敗，請確認網路連線；輸入文字後也可以自己填筆畫。</p>':"";return}
+    if(!state.ready&&!state.failed){list.innerHTML='<p class="small muted">筆畫資料載入中…</p>';return}
+    list.innerHTML=chars.map(function(ch,i){
+      var s=state.ready?I.strokesOf(ch,{mode:modeSel.value,numerals:$(p+"StkN").checked}):{n:null,src:null}, k=key(ch), v=edits[k]!=null?edits[k]:s.n;
+      var tip=s.n==null?"查不到這個字的筆畫，請自行填入":s.src==="fallback"?"這個字沒有康熙字典資料，暫用現代筆畫":s.src==="numeral"?"數字依字義計":"";
+      return '<label class="dv-stk-c'+(v==null?" miss":edits[k]!=null&&edits[k]!==s.n?" edit":"")+'"'+(tip?' title="'+esc(tip)+'"':"")+'><b>'+esc(ch)+'</b><input type="number" min="1" max="99" inputmode="numeric" data-i="'+i+'" data-ch="'+esc(ch)+'" data-auto="'+(s.n==null?"":s.n)+'" value="'+(v==null?"":v)+'" aria-label="「'+esc(ch)+'」的筆畫"><small>'+(s.n==null?"請填":edits[k]!=null&&edits[k]!==s.n?"已改":s.src==="fallback"?"現代":s.src==="numeral"?"字義":"畫")+'</small></label>';
+    }).join("")+(kx?'<p class="small muted" style="flex-basis:100%;margin:2px 0 0">標「現代」的字沒有康熙字典資料，暫用現代筆畫；標「字義」的是數字依字義計。</p>':"");
+  }
+  list.addEventListener("input",function(e){
+    var t=e.target;if(!t.dataset||t.dataset.ch==null)return;var v=t.value===""?null:+t.value, k=key(t.dataset.ch);
+    if(v==null||String(v)===t.dataset.auto)delete edits[k];else edits[k]=v;
+    list.querySelectorAll('input[data-ch="'+t.dataset.ch+'"]').forEach(function(x){if(x!==t)x.value=t.value});
+    var lab=t.closest(".dv-stk-c");if(lab){lab.classList.toggle("edit",v!=null&&String(v)!==t.dataset.auto);lab.classList.toggle("miss",v==null)}
+  });
+  function ensure(){
+    if(state.ready||state.loading)return;state.loading=true;
+    loadStrokes().then(function(ok){state.ready=!!ok;state.failed=!ok;state.loading=false;draw()},function(){state.failed=true;state.loading=false;draw()});
+  }
+  inp.addEventListener("input",function(){ensure();draw()});inp.addEventListener("focus",ensure);
+  modeSel.addEventListener("change",function(){var rr=rules();rr.strokeMode=modeSel.value;saveRules(rr);draw()});
+  $(p+"StkN").addEventListener("change",draw);
+  var box=inp.closest(".panel-box")||document, tab=box.querySelector('[data-m="stroke"]');if(tab)tab.addEventListener("click",ensure);
+}
+function strokeCompute(p,cx,hn){
+  var s=$(p+"Stk").value, chars=hanChars(s);
+  if(!chars.length)throw new Error("請至少輸入一個漢字");
+  if(chars.length>30)throw new Error("筆畫起卦最多 30 個字");
+  var ins=$(p+"StkList").querySelectorAll("input[data-i]");
+  if(ins.length!==chars.length)throw new Error("筆畫資料還在載入，請稍候再按一次起卦");
+  var counts=[], edited=false;
+  ins.forEach(function(x){counts.push(x.value===""?NaN:+x.value);if(x.value!==x.dataset.auto)edited=true});
+  var miss=chars.filter(function(ch,i){return !(counts[i]>=1)});
+  if(miss.length)throw new Error("「"+miss.join("、")+"」沒有筆畫，請在字的下方填入筆畫數");
+  var mode=$(p+"StkM").value, addH=$(p+"StkH").checked, left=chars.length===1?$(p+"StkL").value.trim():"";
+  var R=I.meihuaByStrokes(counts,cx.hourZhi,{monthZhi:cx.monthZhi,addHour:addH,left:left}), S=R.strokes;
+  var each=chars.map(function(ch,i){return ch+" "+counts[i]}).join("、"), mvTxt;
+  var head="筆畫起卦「"+chars.join("")+"」（"+STK_MODE_NAME[mode]+(edited?"，有手動修正":"")+"）："+each+"；";
+  if(S.rule==="halves"){
+    mvTxt="總 "+S.total+" 畫"+(addH?"加"+hn+"＝"+S.mv:"");
+    return {R:R,note:head+"上卦「"+chars.slice(0,S.split).join("")+"」"+S.up+" 畫取"+I.TRI[m8(S.up)].n+"，下卦「"+chars.slice(S.split).join("")+"」"+S.lo+" 畫取"+I.TRI[m8(S.lo)].n+"；"+mvTxt+"，除以 6 動爻第 "+R.moving+" 爻"};
+  }
+  if(S.rule==="leftRight")return {R:R,note:head+"左半 "+S.up+" 畫取上卦"+I.TRI[m8(S.up)].n+"、右半 "+S.lo+" 畫取下卦"+I.TRI[m8(S.lo)].n+"；全字 "+S.total+" 畫"+(addH?"加"+hn+"＝"+S.mv:"")+"，動爻第 "+R.moving+" 爻"};
+  return {R:R,note:head+S.total+" 畫取上卦"+I.TRI[m8(S.up)].n+"；加"+hn+"＝"+S.lo+"，取下卦"+I.TRI[m8(S.lo)].n+"，除以 6 動爻第 "+R.moving+" 爻"};
+}
 function castCompute(p,m,cx){
   var hz=cx.hourZhi, hn=C.ZHI[hz]+"時（"+(hz+1)+"）", opt={monthZhi:cx.monthZhi}, R, note;
   if(m==="time"){
@@ -379,6 +444,8 @@ function castCompute(p,m,cx){
     var s=$(p+"Chr").value, n=hanCount(s);if(n<2)throw new Error("字數起卦至少要兩個漢字");
     var addC=$(p+"ChrH").checked;R=I.meihuaByChars(n,hz,{monthZhi:cx.monthZhi,addHour:addC});
     note="字數起卦「"+s.trim()+"」共 "+n+" 字：上卦 "+Math.floor(n/2)+" 字取"+R.hex.upper+"、下卦 "+(n-Math.floor(n/2))+" 字取"+R.hex.lower+"，"+(addC?"加"+hn+"，":"")+"動爻第 "+R.moving+" 爻";
+  }else if(m==="stroke"){
+    var sr=strokeCompute(p,cx,hn);R=sr.R;note=sr.note;
   }else if(m==="image"){
     var u=+$(p+"ImU").value, d=+$(p+"ImD").value;R=I.meihuaByImage(u,d,hz,opt);
     note="類象方位："+I.TRI[u].n+"（"+I.TRI_IMAGE[u].split("、").slice(0,3).join("、")+"）＋"+I.TRI_DIR[d]+"方（"+I.TRI[d].n+"），加"+hn+"，動爻第 "+R.moving+" 爻";
@@ -421,7 +488,7 @@ function loadClassic(host,hex,movIdx,changed){
 
 /* ---------- 六爻 ---------- */
 var YAO_NAME={6:"老陰 ⚋→⚊",7:"少陽 ⚊",8:"少陰 ⚋",9:"老陽 ⚊→⚋"};
-var METHOD_NAME={coin:"搖錢",dayan:"大衍筮法",time:"時間起卦",num:"報數",char:"漢字字數",image:"類象方位",manual:"手動"};
+var METHOD_NAME={coin:"搖錢",dayan:"大衍筮法",time:"時間起卦",num:"報數",char:"漢字字數",stroke:"漢字筆畫",image:"類象方位",manual:"手動"};
 function lyStatus(l){
   var s=[];if(l.kong)s.push("旬空");if(l.yuePo)s.push("月破");if(l.anDong)s.push("暗動");if(l.riPo)s.push("日破");if(l.riHe)s.push("日合");if(l.yueHe)s.push("月合");
   if(l.change){var c=l.change;if(c.jin)s.push("化"+c.jin);if(c.rel!=="比和")s.push(c.rel);if(c.kong)s.push("化空");if(c.yuePo)s.push("化破");if(c.cs==="墓"||c.cs==="絕"||c.cs==="長生")s.push("化"+c.cs)}
@@ -452,11 +519,11 @@ function renderLiuyao(out,X,params,saved){
   else saveBox(tail,function(){return {type:"liuyao",title:"六爻・"+R.hex.full+(R.changed?"之"+R.changed.full:""),question:X.question,data:X,
     summary:R.hex.full+(R.changed?"→"+R.changed.full:"")+(R.judge?"；用神"+R.judge.god+"："+R.judge.level:"")}},params);
 }
-HUB.register("liuyao",{title:"六爻占卜",cat:"divine",icon:"爻",desc:"搖錢、大衍、時間、報數等七種起卦，納甲裝卦、伏神、逐爻直指與周易原文",render:function(el,params){
+HUB.register("liuyao",{title:"六爻占卜",cat:"divine",icon:"爻",desc:"搖錢、大衍、時間、報數、筆畫等八種起卦，納甲裝卦、伏神、逐爻直指與周易原文",render:function(el,params){
   el.innerHTML=HUB.pageHead("六爻占卜","專心想著一件事再起卦。可以搖三枚錢、模擬蓍草，或用時間、數字、文字、看到的事物起卦。系統依京房納甲排出六親、六獸、世應、伏神，並看月令日辰的旺衰。","divine");
   var saved=loadReading(el,params,"liuyao");if(saved===false)return;
   if(saved){el.insertAdjacentHTML("beforeend",'<div id="lyOut"></div>');renderLiuyao($("lyOut"),saved.data,params,saved);return}
-  var M=["coin","dayan","time","num","char","image","manual"];
+  var M=["coin","dayan","time","num","char","stroke","image","manual"];
   el.insertAdjacentHTML("beforeend",'<section class="panel-box pad" id="lyBox"><form id="lyF" class="form-grid" onsubmit="return false"><div class="field" style="grid-column:1/-1"><label for="lyQ">想問的事</label><input id="lyQ" maxlength="60" placeholder="例如：這次面試能不能錄取？"></div>'+
     '<div class="field"><label for="lyS">問題類型（決定用神）</label><select id="lyS">'+Object.keys(I.SUBJECT).map(function(k){return '<option value="'+k+'">'+I.SUBJECT[k].n+'</option>'}).join("")+'</select></div>'+timeFields("ly")+'</form>'+
     '<div class="tabs" role="tablist" style="margin-top:12px">'+M.map(function(k,i){return '<button type="button" role="tab" data-m="'+k+'" aria-selected="'+(i===0)+'">'+METHOD_NAME[k]+'</button>'}).join("")+'</div>'+
@@ -534,11 +601,11 @@ function renderMeihua(out,X,params,saved){
   if(saved)mountEditor(tail,saved);
   else saveBox(tail,function(){return {type:"meihua",title:"梅花・"+R.hex.full+"之"+R.changed.full,question:X.question,data:X,summary:R.hex.full+"→"+R.changed.full+"；"+R.relName+"（"+R.level+"）"}},params);
 }
-HUB.register("meihua",{title:"梅花易數",cat:"divine",icon:"梅",desc:"時間、報數、字數、方位物象起卦，本互變錯綜五卦與體用生剋、卦氣旺衰",render:function(el,params){
-  el.innerHTML=HUB.pageHead("梅花易數","宋代邵雍的占法：以起卦的時間、心中浮現的數字、一句話的字數或眼前看到的事物取上下卦與動爻，再看「體卦」（自己）與「用卦」（事情）的五行生剋與當令旺衰。","divine");
+HUB.register("meihua",{title:"梅花易數",cat:"divine",icon:"梅",desc:"時間、報數、字數、筆畫、方位物象起卦，本互變錯綜五卦與體用生剋、卦氣旺衰",render:function(el,params){
+  el.innerHTML=HUB.pageHead("梅花易數","宋代邵雍的占法：以起卦的時間、心中浮現的數字、一句話的字數或筆畫、眼前看到的事物取上下卦與動爻，再看「體卦」（自己）與「用卦」（事情）的五行生剋與當令旺衰。","divine");
   var saved=loadReading(el,params,"meihua");if(saved===false)return;
   if(saved){el.insertAdjacentHTML("beforeend",'<div id="mhOut"></div>');renderMeihua($("mhOut"),saved.data,params,saved);return}
-  var M=[["time","時間起卦"],["num","報數"],["char","字數"],["image","方位物象"],["manual","手動"]];
+  var M=[["time","時間起卦"],["num","報數"],["char","字數"],["stroke","筆畫"],["image","方位物象"],["manual","手動"]];
   el.insertAdjacentHTML("beforeend",'<section class="panel-box pad" id="mhBox"><form class="form-grid" onsubmit="return false"><div class="field" style="grid-column:1/-1"><label for="mhQ">想問的事（選填）</label><input id="mhQ" maxlength="60"></div>'+timeFields("mh")+'</form>'+
     '<div class="tabs" role="tablist" style="margin-top:12px">'+M.map(function(m,i){return '<button type="button" role="tab" data-m="'+m[0]+'" aria-selected="'+(i===0)+'">'+m[1]+'</button>'}).join("")+'</div>'+
     castPanelsHTML("mh").replace('<div data-p="time" hidden>','<div data-p="time">')+
