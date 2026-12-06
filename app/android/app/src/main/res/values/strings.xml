@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">萬象羅盤</string>
+    <string name="title_activity_main">萬象羅盤</string>
+    <string name="package_name">io.github.dong0209.wanxiang</string>
+    <string name="custom_url_scheme">io.github.dong0209.wanxiang</string>
+</resources>

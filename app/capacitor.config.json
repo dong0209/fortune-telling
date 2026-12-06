@@ -1,0 +1,8 @@
+﻿{
+  "appId": "io.github.dong0209.wanxiang",
+  "appName": "萬象羅盤",
+  "webDir": "../docs",
+  "backgroundColor": "#05070F",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

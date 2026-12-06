@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#05070F"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#D9B56A" stroke-width="6" opacity=".55"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#D9B56A" stroke-width="3" opacity=".35"/>
+  <rect x="146" y="146" width="220" height="220" rx="10" fill="none" stroke="#F1D58E" stroke-width="10"/>
+  <text x="256" y="300" text-anchor="middle" font-family="Noto Serif TC, Songti TC, PMingLiU, serif" font-weight="900" font-size="132" fill="#F1D58E">萬</text>
+</svg>

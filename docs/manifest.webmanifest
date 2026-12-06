@@ -1,0 +1,24 @@
+{
+  "name": "萬象羅盤｜東西方命理一站全收",
+  "short_name": "萬象羅盤",
+  "description": "八字、紫微、星盤、塔羅、六爻、求籤、黃曆擇日、合婚、風水、解夢，東西方命理工具一站全收。",
+  "lang": "zh-Hant",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05070F",
+  "theme_color": "#05070F",
+  "categories": ["lifestyle", "entertainment"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "assets/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "今日黃曆", "url": "./#/almanac" },
+    { "name": "塔羅占卜", "url": "./#/tarot" },
+    { "name": "求籤擲筊", "url": "./#/lots" }
+  ]
+}

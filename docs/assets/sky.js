@@ -26,9 +26,11 @@
     addEventListener("resize",function(){size();draw(performance.now())});
     if(!reduce){requestAnimationFrame(loop);document.addEventListener("visibilitychange",function(){if(!document.hidden)requestAnimationFrame(loop)})}
   }
-  /* ---- 星宿羅盤 ---- */
-  var host=document.getElementById("ring");
-  if(host){
+  /* ---- 星宿羅盤（萬象羅盤首頁由路由動態產生，所以也提供 window.renderRing） ---- */
+  window.renderRing=renderRing;
+  renderRing(document.getElementById("ring"));
+  function renderRing(host){
+    if(!host)return;
     var XIU="角亢氐房心尾箕斗牛女虛危室壁奎婁胃昴畢觜參井鬼柳星張翼軫", ZHI="子丑寅卯辰巳午未申酉戌亥", GUA="乾兌離震巽坎艮坤";
     function ring(chars,r,fs,cls){
       var s='<g class="'+cls+'">', n=chars.length;

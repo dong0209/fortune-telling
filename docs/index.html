@@ -3,219 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>職運羅盤</title>
-<meta name="description" content="觀東方之命，問西方之星，解你的職涯之惑。職運羅盤將八字、紫微、易經、梅花、九宮、奇門、姓名學與西洋星盤、生命靈數、人類圖合於一盤交叉比對，指引轉職、升遷的時機與方向。">
+<title>萬象羅盤｜東西方命理一站全收</title>
+<meta name="description" content="八字、紫微斗數、西洋星盤、塔羅、六爻、梅花易數、求籤擲筊、農民曆擇日、合婚配對、風水羅盤、數字能量、解夢，東西方命理工具一站全收。">
+<meta name="theme-color" content="#05070F">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Noto+Serif+TC:wght@600;900&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/hub/hub.css">
+<script>
+/* 舊的職運羅盤分享連結（?b=… 或 ?sample=…）轉到職運羅盤頁面 */
+(function(){var q=location.search;if(/[?&](b|sample)=/.test(q))location.replace("career.html"+q+location.hash)})();
+</script>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 
-<header class="topbar wrap">
-  <a class="brand-mini" href="./"><span class="seal" aria-hidden="true">職<br>運</span>職運羅盤</a>
+<header class="topbar wrap hub-top">
+  <a class="brand-mini" href="#/"><span class="seal" aria-hidden="true">萬<br>象</span>萬象羅盤</a>
+  <nav class="top-nav" aria-label="主要分類">
+    <a href="#/" data-tab="home">今日</a>
+    <a href="#/explore?c=divine" data-tab="divine">占卜</a>
+    <a href="#/explore?c=chart" data-tab="chart">命盤</a>
+    <a href="#/explore?c=daily" data-tab="daily">曆法工具</a>
+    <a href="#/explore?c=life" data-tab="life">生活</a>
+    <a href="#/me" data-tab="me">我的</a>
+  </nav>
   <div id="account" aria-live="polite"></div>
 </header>
 
-<section class="hero wrap">
-  <div>
-    <p class="eyebrow">East × West · Career Oracle</p>
-    <h1>觀東方之命，問西方之星，<br>解你的<em>職涯之惑</em></h1>
-    <p class="lede">命盤、星圖、卦象、靈數，各自藏著一部分答案。職運羅盤將東西方十種術數合於一盤，讓它們彼此印證，為你的去留、時機與方向，給出更完整的指引。</p>
-    <div class="arts" aria-label="命理系統"><div class="arts-row"><b>東方</b><span>八字</span><span>紫微斗數</span><span>易經</span><span>姓名學</span><span>梅花易數</span><span>九宮飛星</span><span>奇門遁甲</span></div><div class="arts-row"><b>西方</b><span>西洋星盤</span><span>生命靈數</span><span>人類圖</span></div></div>
-  </div>
-  <div class="hero-ring" id="ring" aria-hidden="true"></div>
-</section>
+<main id="view" class="wrap" tabindex="-1"><p class="loading">載入中…</p></main>
 
-<div class="layout wrap">
-  <div class="side" id="side">
-  <aside class="form panel-box">
-    <div class="form-sum" id="formSum" hidden></div>
-    <h2>輸入生辰</h2>
-    <p class="hint">生辰只用來排盤；除非你登入並勾選「記住我的生辰」，否則不會被儲存。</p>
-    <div class="sample" id="sampleNote">目前顯示的是範例命盤，換成你的生辰即可重新推演。</div>
-    <form id="f">
-      <div class="field"><span class="lab">性別（影響大運與大限順逆）</span>
-        <div class="seg"><label><input type="radio" name="g" id="gF" value="女" checked>女</label><label><input type="radio" name="g" id="gM" value="男">男</label></div>
-      </div>
-      <div class="field"><label for="bd">出生日期（國曆）</label><input type="date" id="bd" value="1993-08-12" min="1920-01-01" max="2025-12-31" required></div>
-      <div class="field"><label for="bt">出生時間</label><input type="time" id="bt" value="09:40"></div>
-      <label class="check"><input type="checkbox" id="noTime">不確定出生時間</label>
-      <label class="check"><input type="checkbox" id="solar" checked>以真太陽時排盤（建議）</label>
-      <div class="field"><label for="nm">姓名（選填，姓名學用）</label><input type="text" id="nm" maxlength="5" placeholder="例如 陳怡君" autocomplete="name"></div>
-      <div class="field"><label for="cityInput">出生地</label>
-        <div class="combo"><input type="text" id="cityInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cityList" autocomplete="off" spellcheck="false" placeholder="輸入縣市、鄉鎮或城市，例如 板橋、多倫多">
-          <ul id="cityList" role="listbox" aria-label="出生地選項" hidden></ul></div>
-        <input type="hidden" id="city" value="0"></div>
-      <div class="field"><label for="q">你現在最想問的</label>
-        <select id="q">
-          <option value="move">該不該轉職、何時走</option>
-          <option value="stay">留在原公司能不能升遷</option>
-          <option value="fit">什麼類型的公司適合我</option>
-          <option value="biz">要不要出來接案或創業</option>
-        </select>
-      </div>
-      <div class="field"><label for="yrs">目前工作年資</label>
-        <select id="yrs"><option value="0">未滿 1 年</option><option value="1" selected>1–3 年</option><option value="3">3–5 年</option><option value="5">5 年以上</option><option value="-1">目前待業中</option></select>
-      </div>
-      <label class="check" id="rememberRow" hidden><input type="checkbox" id="remember">記住我的生辰（存在帳號裡，可隨時刪除）</label>
-      <button class="btn-gold" type="submit" id="go">推演命盤</button>
-      <p class="err" id="err" role="alert" hidden></p>
-      <div class="share-row"><button type="button" class="btn-line" id="btnShare">複製分享連結</button><button type="button" class="btn-line" id="btnCard">產生 IG 圖卡</button></div>
-      <p class="small muted" id="shareMsg" role="status"></p>
-      <p class="small muted" id="rememberMsg" role="status" hidden></p>
-    </form>
-  </aside>
-  <nav class="qian panel-box" id="qian" aria-label="本頁目錄" hidden><div class="qian-tube" id="qianTube"></div><p class="qian-cap" id="qianCap" aria-live="polite"></p></nav>
-  </div>
+<nav class="bottom-nav" aria-label="主要分類">
+  <a href="#/" data-tab="home"><span aria-hidden="true">☀</span>今日</a>
+  <a href="#/explore?c=divine" data-tab="divine"><span aria-hidden="true">☯</span>占卜</a>
+  <a href="#/explore?c=chart" data-tab="chart"><span aria-hidden="true">✶</span>命盤</a>
+  <a href="#/explore?c=daily" data-tab="daily"><span aria-hidden="true">曆</span>曆法</a>
+  <a href="#/me" data-tab="me"><span aria-hidden="true">◎</span>我的</a>
+</nav>
 
-  <main id="main" data-mode="report">
-    <section class="block panel-box sample-bar" id="sampleBar" hidden></section>
-    <div class="mode-tabs" role="tablist" aria-label="檢視模式" id="modeTabs" hidden></div>
-    <nav class="chip-nav" id="chipNav" aria-label="本頁目錄" hidden></nav>
-    <section class="block panel-box" id="verdictBlock" data-sec="report" data-gua="乾"><p class="loading">正在推演命盤…</p></section>
-
-    <section class="block panel-box" id="divineBlock" data-sec="today" data-gua="艮">
-      <p class="eyebrow"><span>問卦</span>Daily Oracle</p>
-      <h2>每日職場一卦</h2>
-      <p class="muted small" style="margin:0 0 12px">寫下今天最想問的一件職場事，用梅花易數「字占」起卦：問題前半與後半的康熙筆畫分別起上卦、下卦，再加上此刻的時辰得動爻。免費版每天一卦，贊助會員不限次數。</p>
-      <form id="divForm" class="div-form">
-        <div class="field" style="flex:1;margin:0"><label for="dvQ">你的問題</label><input type="text" id="dvQ" maxlength="40" placeholder="例如：這週適合跟主管提加薪嗎？" required></div>
-        <button class="btn-gold" type="submit" id="dvGo">起卦</button>
-      </form>
-      <div id="dvOut" aria-live="polite"></div>
-    </section>
-
-    <section class="block panel-box" id="compareBlock" data-sec="report" data-gua="離">
-      <p class="eyebrow"><span>交叉比對</span>East × West</p>
-      <h2>東西方學派交叉比對</h2>
-      <p class="muted small" style="margin:0 0 12px">一術見其一面，眾術方見全貌。擇數派同觀，看諸家之言是相互印證，還是各有所見。</p>
-      <div id="cmpTeaser"></div>
-      <div class="chips" id="sysChips" role="group" aria-label="選擇命理系統"></div>
-      <div class="cmp-bar"><span class="small muted" id="cmpCount"></span><button type="button" class="btn-gold" id="cmpGo">開始比對</button></div>
-      <div id="cmpHint"></div>
-      <div id="cmpOut" aria-live="polite"></div>
-    </section>
-
-    <section class="block panel-box" id="todayBlock" data-sec="today" data-gua="巽">
-      <p class="eyebrow"><span>流日</span>Daily</p>
-      <h2 id="todayTitle">今天適合做什麼</h2>
-      <div id="today"></div>
-    </section>
-
-    <section class="block panel-box" id="unlockBlock" data-sec="report" data-gua="震" hidden>
-      <p class="eyebrow"><span>完整報告</span>Full Reading</p>
-      <h2>完整命盤還會看到什麼</h2>
-      <div id="unlockArea"></div>
-    </section>
-
-
-
-    <section class="block panel-box" id="chartBlock" data-sec="report" data-gua="震">
-      <p class="eyebrow"><span>天時</span>36 Months</p>
-      <h2>轉職與升遷的時機曲線</h2>
-      <div id="chartArea"></div>
-    </section>
-
-    <section class="block panel-box" id="fitBlock" data-sec="report" data-gua="坤">
-      <p class="eyebrow"><span>地利</span>Where You Shine</p>
-      <h2>什麼樣的公司適合你</h2>
-      <div id="fitArea"></div>
-    </section>
-
-    <section class="block panel-box" id="toolbox" data-sec="report" data-gua="兌">
-      <p class="eyebrow"><span>人和</span>Toolbox</p>
-      <h2>把命盤用在真實的選擇上</h2>
-      <div id="toolLock" hidden></div>
-      <div id="toolArea">
-        <div class="tabs" role="tablist" id="ttabs">
-          <button role="tab" aria-selected="true" data-p="offer" id="t-offer">兩家 offer 比較</button>
-          <button role="tab" aria-selected="false" data-p="fitnow" id="t-fitnow">現職適配度</button>
-          <button role="tab" aria-selected="false" data-p="syn" id="t-syn">主管／同事合盤</button>
-        </div>
-        <div class="panel" role="tabpanel" id="p-offer">
-          <form id="offerForm">
-            <div class="offer-cols">
-              <fieldset class="offer-col"><legend>公司 A</legend>
-                <div class="field"><label for="oA-name">公司名稱（選填）</label><input type="text" id="oA-name" maxlength="20" placeholder="公司 A"></div>
-                <div class="field"><label for="oA-type">公司類型</label><select id="oA-type" class="sel-type"></select></div>
-                <div class="field"><label for="oA-ind">產業</label><select id="oA-ind" class="sel-ind"></select></div>
-                <div class="field"><label for="oA-role">職能</label><select id="oA-role" class="sel-role"></select></div>
-                <div class="row2"><div class="field"><label for="oA-dir">在住家的哪個方位</label><select id="oA-dir" class="sel-dir"></select></div>
-                <div class="field"><label for="oA-date">預計報到日</label><input type="date" id="oA-date"></div></div>
-              </fieldset>
-              <fieldset class="offer-col"><legend>公司 B</legend>
-                <div class="field"><label for="oB-name">公司名稱（選填）</label><input type="text" id="oB-name" maxlength="20" placeholder="公司 B"></div>
-                <div class="field"><label for="oB-type">公司類型</label><select id="oB-type" class="sel-type"></select></div>
-                <div class="field"><label for="oB-ind">產業</label><select id="oB-ind" class="sel-ind"></select></div>
-                <div class="field"><label for="oB-role">職能</label><select id="oB-role" class="sel-role"></select></div>
-                <div class="row2"><div class="field"><label for="oB-dir">在住家的哪個方位</label><select id="oB-dir" class="sel-dir"></select></div>
-                <div class="field"><label for="oB-date">預計報到日</label><input type="date" id="oB-date"></div></div>
-              </fieldset>
-            </div>
-            <button class="btn-gold" type="submit">比較兩家公司</button>
-          </form>
-          <div id="offerOut" class="tool-out" aria-live="polite"></div>
-        </div>
-        <div class="panel" role="tabpanel" id="p-fitnow" hidden>
-          <form id="fitForm">
-            <div class="tool-grid">
-              <div class="field"><label for="fn-type">公司類型</label><select id="fn-type" class="sel-type"></select></div>
-              <div class="field"><label for="fn-ind">產業</label><select id="fn-ind" class="sel-ind"></select></div>
-              <div class="field"><label for="fn-role">你的職能</label><select id="fn-role" class="sel-role"></select></div>
-              <div class="field"><label for="fn-founded">公司成立年（選填）</label><input type="number" id="fn-founded" min="1850" max="2026" placeholder="例如 1987" inputmode="numeric"></div>
-            </div>
-            <button class="btn-gold" type="submit">檢查適配度</button>
-          </form>
-          <div id="fitOut" class="tool-out" aria-live="polite"></div>
-        </div>
-        <div class="panel" role="tabpanel" id="p-syn" hidden>
-          <div id="synLock" hidden></div>
-          <form id="synForm">
-            <div class="tool-grid">
-              <div class="field"><label for="sy-rel">對方是你的</label><select id="sy-rel"><option>主管</option><option>老闆</option><option>同事</option><option>下屬</option></select></div>
-              <div class="field"><label for="sy-name">稱呼（選填）</label><input type="text" id="sy-name" maxlength="12" placeholder="例如 王經理"></div>
-              <div class="field"><label for="sy-bd">對方出生日期</label><input type="date" id="sy-bd" min="1920-01-01" value="1978-03-21"></div>
-              <div class="field"><label for="sy-bt">對方出生時間</label><input type="time" id="sy-bt" disabled></div>
-              <div class="field"><span class="lab">對方性別</span><div class="seg"><label><input type="radio" name="sy-g" id="sy-gF" value="女">女</label><label><input type="radio" name="sy-g" id="sy-gM" value="男" checked>男</label></div></div>
-            </div>
-            <label class="check" style="margin-top:4px"><input type="checkbox" id="sy-notime" checked>不知道對方出生時間</label>
-            <button class="btn-gold" type="submit">分析合盤</button>
-          </form>
-          <div id="synOut" class="tool-out" aria-live="polite"></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block panel-box" id="chartsBlock" data-sec="report" data-gua="坎">
-      <p class="eyebrow"><span>命盤</span>Charts</p>
-      <h2>各系統怎麼說</h2>
-      <div class="tabs" role="tablist" id="tabs">
-        <button role="tab" aria-selected="true" data-p="bazi" id="t-bazi">八字</button>
-        <button role="tab" aria-selected="false" data-p="ziwei" id="t-ziwei">紫微斗數</button>
-        <button role="tab" aria-selected="false" data-p="astro" id="t-astro">星盤</button>
-        <button role="tab" aria-selected="false" data-p="iching" id="t-iching">易經</button>
-        <button role="tab" aria-selected="false" data-p="meihua" id="t-meihua">梅花易數</button>
-        <button role="tab" aria-selected="false" data-p="numerology" id="t-numerology">生命靈數</button>
-        <button role="tab" aria-selected="false" data-p="ninestar" id="t-ninestar">九宮飛星</button>
-        <button role="tab" aria-selected="false" data-p="name" id="t-name">姓名學</button>
-        <button role="tab" aria-selected="false" data-p="qimen" id="t-qimen">奇門遁甲</button>
-        <button role="tab" aria-selected="false" data-p="hd" id="t-hd">人類圖</button>
-      </div>
-      <div class="panel" role="tabpanel" id="p-bazi"></div>
-      <div class="panel" role="tabpanel" id="p-ziwei" hidden></div>
-      <div class="panel" role="tabpanel" id="p-astro" hidden></div>
-      <div class="panel" role="tabpanel" id="p-iching" hidden></div>
-      <div class="panel" role="tabpanel" id="p-meihua" hidden></div>
-      <div class="panel" role="tabpanel" id="p-numerology" hidden></div>
-      <div class="panel" role="tabpanel" id="p-ninestar" hidden></div>
-      <div class="panel" role="tabpanel" id="p-name" hidden></div>
-      <div class="panel" role="tabpanel" id="p-qimen" hidden></div>
-      <div class="panel" role="tabpanel" id="p-hd" hidden></div>
-    </section>
-  </main>
-</div>
+<footer class="wrap">
+  <nav><a href="career.html">職運羅盤（職涯深度報告）</a> · <a href="privacy.html">隱私權與贊助條款</a></nav>
+  <div>萬象羅盤以傳統命理、占星與占卜規則做程式化推算，屬於自我探索與娛樂參考，不構成醫療、法律、財務或職涯建議。你的生辰只存在這台裝置上，除非登入後在職運羅盤勾選「記住我的生辰」。</div>
+  <div>開源元件：lunar-javascript、iztro、astronomy-engine（MIT）、OpenCC（Apache-2.0）；出生地資料：GeoNames（CC BY 4.0）。塔羅、雷諾曼、盧恩、解夢、籤詩白話解說為本站原創文字。</div>
+</footer>
 
 <dialog id="loginDlg" aria-labelledby="loginTitle">
   <div class="dlg-head"><h3 id="loginTitle">登入／註冊</h3><button type="button" class="btn-text" data-close>關閉</button></div>
@@ -227,32 +63,26 @@
   </form>
 </dialog>
 
-<dialog id="upgradeDlg" aria-labelledby="upTitle">
-  <div class="dlg-head"><h3 id="upTitle">贊助支持</h3><button type="button" class="btn-text" data-close>關閉</button></div>
-  <div id="upBody"></div>
-</dialog>
-
-<dialog id="cardDlg" class="card-dlg" aria-labelledby="cardTitle">
-  <div class="dlg-head"><h3 id="cardTitle">IG 限動圖卡</h3><button type="button" class="btn-text" data-close>關閉</button></div>
-  <img id="cardImg" alt="職運羅盤結果圖卡">
-  <div class="dlg-actions"><a id="cardDl" class="btn-gold" download="職運羅盤.png" href="#">下載圖片</a><span class="small muted" id="cardMsg"></span></div>
-</dialog>
-
-<footer>
-  <nav><a href="privacy.html">隱私權與贊助條款</a></nav>
-  <div>職運羅盤以東西方命理與占星規則做程式化推算，並將各學派結論並列比對，屬於自我探索與決策參考，不構成職涯、法律或財務建議。八字預設依出生地經度與均時差換算為真太陽時（可在表單關閉），出生當時的夏令時間與歷史時區依 IANA 時區資料庫自動換算；紫微斗數依 iztro 排盤；星盤與人類圖行星位置由 astronomy-engine 計算；奇門遁甲採時家轉盤拆補法的簡化版；易經採河洛理數先天卦（未取元堂與後天卦）；梅花易數以農曆年月日時起卦；九宮飛星以立春分年；姓名學採康熙筆畫五格剖象。</div>
-  <div>開源元件：lunar-javascript、iztro、astronomy-engine（MIT 授權）；出生地資料：GeoNames（CC BY 4.0）；字型：思源宋體、思源黑體、霞鶩文楷、<a href="assets/fonts/MasaFont-OFL.txt">正風毛筆</a>（SIL OFL 1.1）。「人類圖」為本站對 Human Design 的推算，與 Jovian Archive 無關聯。</div>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
-<script src="assets/config.js"></script>
-<script src="assets/api.js"></script>
-<script src="assets/sky.js"></script>
-<script src="assets/cities.js"></script>
-<script src="assets/render.js"></script>
-<script src="assets/nav.js"></script>
-<script src="assets/tools.js"></script>
-<script src="assets/sample.js"></script>
-<script src="assets/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js" defer></script>
+<script src="assets/config.js" defer></script>
+<script src="assets/api.js" defer></script>
+<script src="assets/sky.js" defer></script>
+<script src="assets/vendor/lunar.js" defer></script>
+<script src="assets/vendor/lunar-tw.js" defer></script>
+<script src="assets/lib/core.js" defer></script>
+<script src="assets/lib/iching.js" defer></script>
+<script src="assets/lib/fengshui.js" defer></script>
+<script src="assets/lib/numbers.js" defer></script>
+<script src="assets/lib/birth.js" defer></script>
+<script src="assets/lib/almanac.js" defer></script>
+<script src="assets/lib/bazi.js" defer></script>
+<script src="assets/lib/astro.js" defer></script>
+<script src="assets/lib/draw.js" defer></script>
+<script src="assets/hub/app.js" defer></script>
+<script src="assets/hub/mods-calendar.js" defer></script>
+<script src="assets/hub/mods-charts.js" defer></script>
+<script src="assets/hub/mods-divine.js" defer></script>
+<script src="assets/hub/mods-life.js" defer></script>
+<script src="assets/hub/boot.js" defer></script>
 </body>
 </html>

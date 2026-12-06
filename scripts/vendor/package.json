@@ -1,0 +1,1 @@
+{"name":"vendor-build","private":true,"type":"module","dependencies":{"lunar-javascript":"1.7.3","iztro":"2.5.8","astronomy-engine":"2.1.19","opencc-js":"^1.0.5"}}

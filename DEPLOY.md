@@ -85,6 +85,16 @@ npx supabase functions deploy analyze --no-verify-jwt
 
 約一分鐘後，網站會出現在 `https://dong0209.github.io/fortune-telling/`。
 
+### 萬象羅盤要注意的事
+
+- 首頁 `index.html` 改成萬象羅盤，職運羅盤在 `career.html`。登入信的 **Redirect URLs** 用萬用字元 `/**` 就能涵蓋兩頁，不需要改。
+- 網站裝了 Service Worker（`docs/sw.js`）。之後改了 `docs/` 的檔案，請把 `sw.js` 裡的 `VERSION` 加一，訪客下次開啟才會拿到新版。
+- 要更新 lunar-javascript、iztro、astronomy-engine 版本：`cd scripts/vendor && npm install && node build.mjs`，再跑測試。
+
+### 手機 App
+
+用 Capacitor 包成 Android／iOS App，步驟見 [app/README.md](app/README.md)。App 打包的是 `docs/`，不影響 GitHub Pages。
+
 ## 7. 設定自己為管理員
 
 1. 打開網站，用你的 Email 登入一次（會自動建立帳號）。

@@ -1,0 +1,178 @@
+/* 六十四卦共用資料與六爻（京房納甲）排卦。卦象解讀為本站原創白話，不引用卦辭原文以外的註解 */
+(function(g){
+var FT=g.FT=g.FT||{};
+var C=FT.core;
+/* 八卦：先天數 1乾 2兌 3離 4震 5巽 6坎 7艮 8坤；b 為初爻→三爻（1 陽 0 陰）；wx 依 core.WX 序（0木 1火 2土 3金 4水） */
+var TRI={1:{n:"乾",b:[1,1,1],wx:3,img:"天"},2:{n:"兌",b:[1,1,0],wx:3,img:"澤"},3:{n:"離",b:[1,0,1],wx:1,img:"火"},4:{n:"震",b:[1,0,0],wx:0,img:"雷"},
+  5:{n:"巽",b:[0,1,1],wx:0,img:"風"},6:{n:"坎",b:[0,1,0],wx:4,img:"水"},7:{n:"艮",b:[0,0,1],wx:2,img:"山"},8:{n:"坤",b:[0,0,0],wx:2,img:"地"}};
+var KW={1:[1,10,13,25,44,6,33,12],2:[43,58,49,17,28,47,31,45],3:[14,38,30,21,50,64,56,35],4:[34,54,55,51,32,40,62,16],
+  5:[9,61,37,42,57,59,53,20],6:[5,60,63,3,48,29,39,8],7:[26,41,22,27,18,4,52,23],8:[11,19,36,24,46,7,15,2]};
+var NAMES="乾 坤 屯 蒙 需 訟 師 比 小畜 履 泰 否 同人 大有 謙 豫 隨 蠱 臨 觀 噬嗑 賁 剝 復 無妄 大畜 頤 大過 坎 離 咸 恆 遯 大壯 晉 明夷 家人 睽 蹇 解 損 益 夬 姤 萃 升 困 井 革 鼎 震 艮 漸 歸妹 豐 旅 巽 兌 渙 節 中孚 小過 既濟 未濟".split(" ");
+/* luck：1 大凶～5 大吉，是本站對整體氣象的歸納；text 為原創白話 */
+var READ={
+1:[5,"剛健向上，主動爭取就有成果；位高時要留意別太強勢。"],2:[4,"順勢承載，跟著可靠的人與規則走，累積比搶先重要。"],
+3:[2,"起步艱難、頭緒多，先把基礎打好、找人協助，不宜躁進。"],4:[3,"方向未明，多問多學；找對老師或資訊，比自己摸索快。"],
+5:[3,"時機未到，耐心等候並做好準備，條件成熟自然水到渠成。"],6:[2,"容易起爭執，退一步、找第三方協調，避免把事情鬧大。"],
+7:[3,"需要紀律與領導，組織好人手、師出有名，才能打勝仗。"],8:[4,"親近與合作之象，找到值得信任的夥伴，團結就有力量。"],
+9:[3,"小有積蓄、大事未成，先累積實力與資源，不急著擴張。"],10:[3,"如履虎尾，守禮守規矩、謹慎應對強勢的人，可保平安。"],
+11:[5,"天地交泰，上下溝通順暢，是推動計畫、談合作的好時機。"],12:[1,"上下不通、閉塞不前，先守住自己，等待轉機或另尋出路。"],
+13:[4,"志同道合，公開透明地合作，容易得到眾人支持。"],14:[5,"豐收在握，資源與聲望都在手上，記得分享與謙虛。"],
+15:[4,"謙受益，低調務實反而得人緣與重用。"],16:[4,"人心愉悅、氣勢已起，事前準備充分，就可以順勢而動。"],
+17:[4,"隨機應變，跟隨對的人與趨勢，適度放下堅持會更順。"],18:[2,"舊問題積壓待整頓，正視根源、果斷改革才能翻新。"],
+19:[4,"好運正在靠近，主動關心、承擔責任，機會會越來越多。"],20:[3,"先觀察、看清全局，以身作則，比急著出手更有說服力。"],
+21:[3,"有障礙卡在中間，要果斷處理，必要時訂規矩、講清楚。"],22:[3,"外表亮眼但內涵待補，別被包裝迷惑，重實質。"],
+23:[1,"根基被侵蝕、局勢走下坡，宜收斂保守，不宜大動作。"],24:[4,"低谷之後一陽來復，適合重新出發，從小處慢慢恢復。"],
+25:[3,"守正勿妄動，按部就班就好，投機取巧容易出意外。"],26:[4,"厚積薄發，蓄養實力與人才，時機到了能成大事。"],
+27:[3,"注意飲食、言語與自我照顧，養好身心才有後勁。"],28:[2,"負擔過重、局面失衡，要大膽調整結構，別硬撐。"],
+29:[1,"重重險阻，保持信念與誠意，一步一步穩住，不冒險。"],30:[4,"光明附麗，依附好的平台或人，才華更能被看見。"],
+31:[4,"彼此感應、互有好感，真誠交流容易促成好事。"],32:[4,"貴在持久，堅守目標與承諾，長期耕耘會有回報。"],
+33:[2,"宜退不宜進，適時抽身、保存實力，避開小人與紛爭。"],34:[4,"氣勢正盛，可以主動出擊，但要守正，別恃強莽撞。"],
+35:[5,"旭日東升，表現受到肯定，晉升與進展都有望。"],36:[2,"光明受傷、懷才不遇，暫時韜光養晦、保護自己。"],
+37:[4,"重視家庭與團隊內部，各守其位、分工清楚就會和順。"],38:[2,"意見相左、各走各路，求同存異，小事可成、大事難合。"],
+39:[2,"前路艱難，停下來求助、反省自己，不宜硬闖。"],40:[4,"困境開始鬆動，把握時機解決問題，寬恕過去、向前走。"],
+41:[3,"先捨後得，減少不必要的消耗，短期付出換長期收穫。"],42:[5,"增益之象，貴人與資源到位，適合往外發展、做好事。"],
+43:[3,"該做決斷了，公開表明立場，但手段要正、不可過激。"],44:[3,"不期而遇的人事出現，評估清楚再投入，別被一時吸引。"],
+45:[4,"人才與資源匯聚，適合聚會、集資、建立團隊。"],46:[5,"步步高升，循序漸進往上走，找到賞識你的人更順。"],
+47:[1,"受困乏力、說了也沒人聽，少說多做、守住信念等轉機。"],48:[4,"井養不窮，深耕專業、穩定付出，自然有人來取用。"],
+49:[4,"變革之時，條件成熟就大膽改變，取得信任後推動。"],50:[5,"鼎新立業，承接重任、建立新制度，貴人與資源都到。"],
+51:[3,"突發震動，先穩住情緒再應對，事後反省會更成熟。"],52:[3,"當止則止，暫停腳步、沉澱思考，不宜妄動。"],
+53:[4,"循序漸進，按部就班累積，感情與事業都穩健發展。"],54:[2,"位置不正、條件不對等，衝動答應容易後悔，宜慎重。"],
+55:[4,"盛大豐收、正值高峰，把握舞台，同時預備盛極轉衰。"],56:[3,"旅人之象，在外或過渡期，謙和謹慎、別久留不穩之地。"],
+57:[3,"順勢滲透、柔中帶剛，靠溝通與彈性慢慢推進。"],58:[4,"喜悅和樂，人際順暢，適合溝通、談判、交朋友。"],
+59:[3,"人心渙散或舊局鬆動，用共同目標把人重新凝聚起來。"],60:[3,"節制有度，守住預算與界線，但也別苛刻到自綁手腳。"],
+61:[4,"誠信立身，用真心與信用打動人，大事可成。"],62:[3,"小事可行、大事不宜，低調謹慎，做小幅調整。"],
+63:[3,"事已完成，守成為上，留意細節，防止由盛轉衰。"],64:[3,"事情還沒完成，新局將啟，謹慎規劃最後一步。"]};
+
+function triKey(b){for(var k in TRI)if(TRI[k].b.join()===b.join())return +k;return 0}
+/* lines：初爻→上爻的陰陽（1／0） */
+function hexByLines(lines){
+  var lo=triKey(lines.slice(0,3)), up=triKey(lines.slice(3,6)), no=KW[up][lo-1];
+  var full=up===lo?TRI[up].n+"為"+TRI[up].img:TRI[up].img+TRI[lo].img+NAMES[no-1];
+  return {no:no,name:NAMES[no-1],full:full,upper:TRI[up].n,lower:TRI[lo].n,upperKey:up,lowerKey:lo,lines:lines.slice(),luck:READ[no][0],text:READ[no][1]};
+}
+
+/* ---------- 八宮與世應 ---------- */
+var PALACE={};
+(function(){
+  [1,2,3,4,5,6,7,8].forEach(function(p){
+    var base=TRI[p].b.concat(TRI[p].b);
+    function flip(idx){var l=base.slice();idx.forEach(function(i){l[i]=1-l[i]});return l}
+    var list=[[flip([]),6,"本宮"],[flip([0]),1,"一世"],[flip([0,1]),2,"二世"],[flip([0,1,2]),3,"三世"],[flip([0,1,2,3]),4,"四世"],[flip([0,1,2,3,4]),5,"五世"],[flip([0,1,2,4]),4,"遊魂"],[flip([4]),3,"歸魂"]];
+    list.forEach(function(x){PALACE[x[0].join("")]={palace:p,shi:x[1],gen:x[2]}});
+  });
+})();
+
+/* ---------- 納甲 ---------- */
+var NAJIA={1:["甲","子寅辰","壬","午申戌"],8:["乙","未巳卯","癸","丑亥酉"],4:["庚","子寅辰","庚","午申戌"],5:["辛","丑亥酉","辛","未巳卯"],
+  6:["戊","寅辰午","戊","申戌子"],3:["己","卯丑亥","己","酉未巳"],7:["丙","辰午申","丙","戌子寅"],2:["丁","巳卯丑","丁","亥酉未"]};
+var LIUQIN={"同":"兄弟","生":"子孫","克":"妻財","被克":"官鬼","被生":"父母"};
+var LIUSHEN=["青龍","朱雀","勾陳","螣蛇","白虎","玄武"];
+var LIUSHEN_START={0:0,1:0,2:1,3:1,4:2,5:3,6:4,7:4,8:5,9:5};
+var SUBJECT={wealth:{n:"求財、投資、失物",god:"妻財"},career:{n:"工作、升遷、官司",god:"官鬼"},
+  loveM:{n:"感情（男問女方）",god:"妻財"},loveF:{n:"感情（女問男方）",god:"官鬼"},study:{n:"考試、文書、房屋、長輩",god:"父母"},
+  health:{n:"健康、平安、子女",god:"子孫"},friend:{n:"朋友、合夥、同輩",god:"兄弟"}};
+/* 用神的原神（生用神者）與忌神（剋用神者） */
+var QIN_ORDER=["兄弟","子孫","妻財","官鬼","父母"];
+function yuanShen(q){return QIN_ORDER[(QIN_ORDER.indexOf(q)+4)%5]}
+function jiShen(q){return QIN_ORDER[(QIN_ORDER.indexOf(q)+3)%5]}
+
+/* 三枚錢：背＝3、字＝2；6 老陰（動）、7 少陽、8 少陰、9 老陽（動） */
+function tossCoins(rng){rng=rng||C.cryptoRand;var s=0,backs=0;for(var i=0;i<3;i++){var b=rng()<0.5;if(b){s+=3;backs++}else s+=2}return {value:s,backs:backs}}
+function castLines(rng){var out=[];for(var i=0;i<6;i++)out.push(tossCoins(rng).value);return out}
+
+/* values：初爻→上爻的 6/7/8/9；ctx：{dayGan, dayZhi, monthZhi}（序號），subject：SUBJECT 的鍵 */
+function liuyao(values,ctx,subject){
+  if(!Array.isArray(values)||values.length!==6||values.some(function(v){return [6,7,8,9].indexOf(v)<0}))throw new Error("六爻需要六個 6～9 的數字");
+  var base=values.map(function(v){return v%2}), changed=values.map(function(v){return v===6?1:v===9?0:v%2});
+  var moving=values.map(function(v){return v===6||v===9});
+  var H=hexByLines(base), pal=PALACE[base.join("")], palWx=TRI[pal.palace].wx;
+  var lo=NAJIA[H.lowerKey], up=NAJIA[H.upperKey];
+  var dayGan=ctx.dayGan, dayZhi=ctx.dayZhi, monthZhi=ctx.monthZhi;
+  var xunStart=(dayZhi-dayGan+12)%12, kong=[(xunStart+10)%12,(xunStart+11)%12];
+  var shenStart=LIUSHEN_START[dayGan];
+  function lineInfo(lines,i,najiaLo,najiaUp,palaceWx){
+    var set=i<3?najiaLo:najiaUp, zhiCh=set[i<3?1:3].charAt(i%3), zhi=C.ZHI.indexOf(zhiCh), wx=C.ZHI_WX[zhi];
+    return {gan:set[i<3?0:2],zhi:zhiCh,zhiIdx:zhi,wx:C.WX[wx],wxIdx:wx,qin:LIUQIN[C.wxRel(palaceWx,wx)]};
+  }
+  var mWx=C.ZHI_WX[monthZhi], dWx=C.ZHI_WX[dayZhi];
+  var lines=[];
+  for(var i=0;i<6;i++){
+    var li=lineInfo(base,i,lo,up,palWx);
+    var rm=C.wxRel(mWx,li.wxIdx);/* 月對爻 */
+    li.season={"同":"旺","生":"相","被生":"休","克":"死","被克":"囚"}[rm];
+    li.yuePo=Math.abs(monthZhi-li.zhiIdx)===6;
+    li.riChong=Math.abs(dayZhi-li.zhiIdx)===6;
+    li.kong=kong.indexOf(li.zhiIdx)>=0;
+    li.riRel=C.wxRel(dWx,li.wxIdx);
+    li.shen=LIUSHEN[(shenStart+i)%6];
+    li.yang=base[i]===1;li.moving=moving[i];li.value=values[i];
+    li.shi=pal.shi===i+1;li.ying=((pal.shi+2)%6)+1===i+1;
+    lines.push(li);
+  }
+  var B=hexByLines(changed), changedLines=null;
+  if(moving.some(Boolean)){
+    var blo=NAJIA[B.lowerKey], bup=NAJIA[B.upperKey];
+    changedLines=[];for(var k=0;k<6;k++)changedLines.push(lineInfo(changed,k,blo,bup,palWx));
+  }
+  var res={values:values,hex:H,changed:moving.some(Boolean)?B:null,palace:TRI[pal.palace].n+"宮",palaceWx:C.WX[palWx],gen:pal.gen,
+    shi:pal.shi,ying:((pal.shi+2)%6)+1,lines:lines,changedLines:changedLines,kong:kong.map(function(z){return C.ZHI[z]}),
+    day:C.GAN[dayGan]+C.ZHI[dayZhi],month:C.ZHI[monthZhi]};
+  if(subject&&SUBJECT[subject])res.judge=judge(res,subject);
+  return res;
+}
+
+/* 程式化的旺衰判斷：只看用神的月令、日辰、旬空、月破、動靜與原神忌神發動，僅供參考 */
+function judge(R,subject){
+  var god=SUBJECT[subject].god, yuan=yuanShen(god), ji=jiShen(god), notes=[], score=0;
+  var cands=R.lines.map(function(l,i){return {l:l,i:i}}).filter(function(x){return x.l.qin===god});
+  if(!cands.length){
+    return {god:god,subject:SUBJECT[subject].n,score:-1,level:"平",line:null,notes:["用神「"+god+"」不上卦（伏藏），代表事情還不明朗，宜再觀察或換個時間再問。"]};
+  }
+  cands.sort(function(a,b){return (b.l.moving-a.l.moving)||(b.l.shi-a.l.shi)});
+  var u=cands[0].l, pos=cands[0].i+1;
+  notes.push("用神取第 "+pos+" 爻 "+u.gan+u.zhi+u.wx+"（"+god+"）"+(u.moving?"，發動":"")+(u.shi?"，持世":""));
+  var sv={"旺":2,"相":1,"休":-0.5,"囚":-1,"死":-1.5}[u.season];score+=sv;notes.push("月令"+R.month+"："+u.season+(sv>0?"，有根有力":"，力量不足"));
+  if(u.riRel==="被生"||u.riRel==="同"){score+=1;notes.push("日辰"+R.day+"扶助用神")}
+  else if(u.riRel==="被克"){score-=1;notes.push("日辰"+R.day+"剋制用神")}
+  if(u.yuePo){score-=2;notes.push("用神月破，力量大減")}
+  if(u.kong){score-=1;notes.push("用神旬空，事情暫時落空或時候未到（出空之日再看）")}
+  if(u.moving){score+=0.5}
+  R.lines.forEach(function(l,i){
+    if(!l.moving||i===cands[0].i)return;
+    if(l.qin===yuan){score+=1;notes.push("原神"+yuan+"（第 "+(i+1)+" 爻）發動，生扶用神")}
+    if(l.qin===ji){score-=1.5;notes.push("忌神"+ji+"（第 "+(i+1)+" 爻）發動，剋制用神")}
+  });
+  if(u.moving&&R.changedLines){
+    var ch=R.changedLines[cands[0].i], rel=C.wxRel(ch.wxIdx,u.wxIdx);
+    if(rel==="生"){score+=1;notes.push("用神化回頭生，越變越好")}
+    else if(rel==="克"){score-=1.5;notes.push("用神化回頭剋，後勁不足")}
+  }
+  var level=score>=2.5?"吉":score>=0.5?"小吉":score>-1?"平":score>-2.5?"小凶":"凶";
+  return {god:god,subject:SUBJECT[subject].n,score:Math.round(score*10)/10,level:level,line:pos,notes:notes};
+}
+
+/* ---------- 梅花易數：先天數起卦，體用生剋 ---------- */
+function mod(n,m){var r=n%m;return r===0?m:r}
+/* up、lo 為上卦、下卦數（取 8 的餘數），mv 為動爻數（取 6 的餘數） */
+function meihua(up,lo,mv){
+  var U=mod(up,8), D=mod(lo,8), M=mod(mv,6);
+  var lines=TRI[D].b.concat(TRI[U].b), H=hexByLines(lines);
+  var hu=hexByLines(lines.slice(1,4).concat(lines.slice(2,5)));
+  var ch=lines.slice();ch[M-1]=1-ch[M-1];var B=hexByLines(ch);
+  var tiKey=M<=3?U:D, yongKey=M<=3?D:U, ti=TRI[tiKey], yong=TRI[yongKey];
+  var rel=C.wxRel(ti.wx,yong.wx);
+  var verdict={"同":["吉","體用比和，事情順利、彼此同心。"],"被生":["大吉","用生體，外力相助，事情容易成功。"],"克":["吉","體剋用，自己掌握主導權，努力可成，但要付出心力。"],
+    "生":["小凶","體生用，付出多、回收慢，容易有耗損。"],"被克":["凶","用剋體，外在阻力大，宜暫緩或換個方法。"]}[rel];
+  var bianTi=TRI[triKey(M<=3?ch.slice(3,6):ch.slice(0,3))];
+  var bRel=C.wxRel(bianTi.wx,TRI[triKey(M<=3?ch.slice(0,3):ch.slice(3,6))].wx);
+  return {hex:H,hu:hu,changed:B,moving:M,ti:{n:ti.n,wx:C.WX[ti.wx],img:ti.img},yong:{n:yong.n,wx:C.WX[yong.wx],img:yong.img},rel:rel,level:verdict[0],text:verdict[1],
+    end:{"同":"結果平穩","被生":"結果有助力","克":"結果可掌握","生":"結果有耗損","被克":"結果受阻"}[bRel]};
+}
+/* 時間起卦：年支數（子＝1）＋農曆月＋日為上卦，再加時支數為下卦，總數為動爻 */
+function meihuaByTime(yearZhi,lm,ld,hourZhi){var a=yearZhi+1+lm+ld, b=a+hourZhi+1;return meihua(a,b,b)}
+
+FT.iching={meihua:meihua,meihuaByTime:meihuaByTime,TRI:TRI,KW:KW,NAMES:NAMES,READ:READ,PALACE:PALACE,SUBJECT:SUBJECT,triKey:triKey,hexByLines:hexByLines,
+  hexByNo:function(no){for(var u=1;u<=8;u++)for(var l=1;l<=8;l++)if(KW[u][l-1]===no)return hexByLines(TRI[l].b.concat(TRI[u].b));return null},
+  tossCoins:tossCoins,castLines:castLines,liuyao:liuyao};
+if(typeof module!=="undefined"&&module.exports)module.exports=FT;
+})(typeof globalThis!=="undefined"?globalThis:this);
