@@ -61,6 +61,39 @@ function xiaoLiuRen(lunarMonth,lunarDay,hourBranch){
   var a=(lunarMonth-1)%6, b=(a+lunarDay-1)%6, c=(b+hourBranch-1)%6;
   return {month:LIUREN[a],day:LIUREN[b],hour:LIUREN[c],result:LIUREN[c]};
 }
-FT.numbers={STAR_MEAN:STAR_MEAN,STAR_PAIRS:STAR_PAIRS,numberEnergy:numberEnergy,lifePath:lifePath,LIFE:LIFE,personalYear:personalYear,PY:PY,LIUREN:LIUREN,xiaoLiuRen:xiaoLiuRen};
+/* ---------- 生命靈數進階（第二期） ----------
+ * 兩種通行算法：
+ *   digits：出生年月日每一位數字直接相加（例 1990-08-12 → 1+9+9+0+0+8+1+2=30 → 3）
+ *   parts ：年、月、日先各自化簡（可保留大師數），再相加化簡（例 1985-11-29 → 5＋11＋11=27 → 9）
+ * keepMaster：化簡過程遇到 11、22、33 是否停下來保留為大師數。
+ * 天賦數：最後化簡前的那個總和（台灣常寫成「30/3」的 30）。 */
+function reduceN(n,keep){var chain=[n];while(n>9&&!(keep&&(n===11||n===22||n===33))){n=digitSum(n);chain.push(n)}return {n:n,chain:chain}}
+var GRID_LINES=[[1,2,3,"藝術線","感受力與美感強，適合創作、設計或需要品味的工作。"],[4,5,6,"組織線","擅長規劃與管理秩序，做事有條理。"],
+  [7,8,9,"權力線","企圖心與影響力強，適合帶頭、爭取成果。"],[1,4,7,"物質線","務實、重視安全感，理財與執行力穩。"],
+  [2,5,8,"感情線","重情義、人際溫暖，也容易為感情花心力。"],[3,6,9,"智慧線","思考與想像力強，學習快、點子多。"],
+  [1,5,9,"事業線","目標清楚、有毅力，能一步一步把事做成。"],[3,5,7,"人緣線","親和力好，容易得到他人幫忙。"]];
+var DIGIT={1:"自主、開創、領導",2:"合作、敏感、陪伴",3:"表達、創意、樂觀",4:"穩定、務實、紀律",5:"自由、變化、行動",
+  6:"責任、照顧、美感",7:"思考、分析、獨處",8:"資源、權力、成就",9:"理想、包容、服務"};
+var PM={1:"適合開始新的小計畫，先踏出第一步",2:"放慢節奏，多溝通、多傾聽",3:"適合社交、發表與創作",4:"把細節做好，整理財務與作息",5:"有變動或出遊機會，保持彈性",
+  6:"家庭與人際的責任變多，記得也照顧自己",7:"適合學習、沉澱，少做衝動決定",8:"衝刺工作與財務，談條件的好時機",9:"收尾、斷捨離，為下個循環清出空間"};
+function numerology(dateStr,opt){
+  opt=opt||{};var method=opt.method==="parts"?"parts":"digits", keep=opt.keepMaster!==false, extra=opt.gridExtra!==false;
+  var p=String(dateStr).split("-");if(p.length!==3||!/^\d{4}$/.test(p[0]))throw new Error("日期格式不正確");
+  var parts=null, talent;
+  if(method==="parts"){parts=[reduceN(digitSum(p[0]),keep).n,reduceN(+p[1],keep).n,reduceN(+p[2],keep).n];talent=parts[0]+parts[1]+parts[2]}
+  else talent=digitSum(p[0]+p[1]+p[2]);
+  var R=reduceN(talent,keep), life=R.n, bday=reduceN(+p[2],keep).n;
+  /* 九宮格：出生日期的數字；可加入天賦數與主命數（台灣通行做法） */
+  var src=p[0]+p[1]+p[2]+(extra?String(talent)+(talent!==life?String(life):""):"");
+  var counts={};src.split("").forEach(function(c){if(c!=="0")counts[c]=(counts[c]||0)+1});
+  var missing=[];for(var d=1;d<=9;d++)if(!counts[d])missing.push(d);
+  var lines=GRID_LINES.filter(function(l){return counts[l[0]]&&counts[l[1]]&&counts[l[2]]}).map(function(l){return {nums:[l[0],l[1],l[2]],name:l[3],text:l[4]}});
+  return {method:method,keepMaster:keep,life:life,master:life>9,lifeText:LIFE[life],talent:talent,chain:R.chain,parts:parts,birthday:bday,
+    attitude:reduceN(digitSum(p[1]+p[2]),false).n,counts:counts,missing:missing,lines:lines,gridSource:src};
+}
+/* 流月數：個人流年數＋月份，化簡為個位數 */
+function personalMonth(dateStr,year,month){return reduce(personalYear(dateStr,year)+month)}
+FT.numbers={STAR_MEAN:STAR_MEAN,STAR_PAIRS:STAR_PAIRS,numberEnergy:numberEnergy,lifePath:lifePath,LIFE:LIFE,personalYear:personalYear,PY:PY,LIUREN:LIUREN,xiaoLiuRen:xiaoLiuRen,
+  numerology:numerology,personalMonth:personalMonth,reduceN:reduceN,digitSum:digitSum,GRID_LINES:GRID_LINES,DIGIT:DIGIT,PM:PM};
 if(typeof module!=="undefined"&&module.exports)module.exports=FT;
 })(typeof globalThis!=="undefined"?globalThis:this);

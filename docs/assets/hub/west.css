@@ -1,0 +1,64 @@
+/* 七政四餘、人類圖（mods-west2.js） */
+.west-casebar select{max-width:260px}
+.west-h2{font-size:18px;margin:14px 0 8px}
+.west-h2:first-child{margin-top:0}
+.west-h3{font-size:15px;margin:12px 0 6px;color:var(--gold)}
+.west-opts{margin:0 0 12px;border:1px solid var(--line);border-radius:3px;padding:8px 12px;background:var(--sunk)}
+.west-opts summary,.west-notes summary{cursor:pointer;color:var(--gold);font-size:14px}
+.west-opts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 14px;margin-top:10px}
+.west-opts-grid .field{margin-bottom:8px}
+.west-notes{margin-top:12px}
+.west-notes ul{margin:8px 0 0;padding-left:18px;line-height:1.7}
+/* 七政 */
+.qz-top{align-items:start;margin-top:4px}
+.qz-wheel{width:100%;max-width:520px}
+.qz-wheel text{font-family:var(--f-display)}
+.qz-pal tr.hl td{background:var(--gold-soft)}
+.qz-plain{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 16px;margin-top:10px}
+.qz-plain p{margin:4px 0;line-height:1.6}
+/* 人類圖：淺色卡片，個性黑、設計紅 */
+.hd-card{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,2.2fr) minmax(120px,1fr);gap:10px;align-items:start;background:#F4EFE3;color:#2A2620;border-radius:4px;padding:14px;margin-top:6px}
+.hd-card h3{font-size:15px;margin:0 0 2px}
+.hd-card p.small{margin:0 0 8px;color:#6B6455}
+.hd-card-sm{display:block;max-width:300px;margin:0 auto}
+.hd-body svg{width:100%;max-width:400px;height:auto;display:block;margin:0 auto}
+.hd-list{list-style:none;margin:0;padding:0;font-size:13.5px}
+.hd-list li{display:flex;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.hd-list .sym{width:18px;text-align:center}
+.hd-list .nm{flex:1}
+.hd-list b{font-family:var(--f-mono);font-weight:600}
+.hd-d b,.hd-d .sym{color:#C8372D}
+.hd-p b,.hd-p .sym{color:#1E1E1E}
+.hd-t li{border-bottom-color:var(--line)}
+.hd-t b,.hd-t .sym{color:var(--jade)}
+.hd-gates{display:flex;flex-wrap:wrap;gap:6px}
+.hd-g{font-size:12.5px;padding:2px 8px;border-radius:3px;border:1px solid var(--line);font-family:var(--f-mono)}
+.hd-g.p{border-color:#8F97B5;color:var(--ink)}
+.hd-g.d{border-color:#D9644B;color:#F08A73}
+.hd-g.pd{border-color:var(--gold);color:var(--gold-bright)}
+.tag.on{border-color:var(--gold);color:var(--gold-bright)}
+.hd-read h3{font-size:15px;margin:12px 0 4px;color:var(--gold)}
+.hd-read:first-child h3{margin-top:0}
+.hd-read .read{margin:0;font-size:15px}
+/* 點字看說明 */
+.west-term{border:0;background:none;color:inherit;font:inherit;padding:0 1px;cursor:pointer;border-radius:2px;line-height:inherit}
+.west-term:hover,.west-term:focus-visible{color:var(--gold-bright);background:var(--gold-soft);outline:none}
+.west-term.on{box-shadow:inset 0 -2px 0 var(--gold)}
+.west-term.tag,.west-term.hd-g{padding:2px 8px;margin:0 2px 4px 0}
+.west-term.hd-g{border:1px solid var(--line)}
+.west-term.hd-g.p{border-color:#8F97B5}.west-term.hd-g.d{border-color:#D9644B}.west-term.hd-g.pd{border-color:var(--gold)}
+.west-term.tag{border:1px solid var(--line)}
+.west-term.tag.on{border-color:var(--gold)}
+.hd-card .west-term:hover,.hd-card .west-term:focus-visible{color:#8A5A00;background:rgba(201,161,90,.25)}
+svg [data-wi]{cursor:pointer}
+.hd-gp:hover circle{stroke:#C9A15A;stroke-width:2}
+svg text[data-wi]:hover{text-decoration:underline}
+.west-info{position:relative;margin:12px 0;border:1px solid var(--line-gold);border-radius:4px;padding:10px 34px 10px 14px;background:var(--gold-soft)}
+.west-info h3{font-size:16px;margin:0 0 2px;color:var(--gold-bright)}
+.west-info-x{position:absolute;right:6px;top:4px;border:0;background:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:2px 6px}
+.west-info-x:hover{color:var(--gold-bright)}
+@media (max-width:720px){
+  .hd-card{grid-template-columns:1fr 1fr}
+  .hd-card .hd-body{grid-column:1/-1;order:-1}
+  .qz-top{grid-template-columns:1fr}
+}

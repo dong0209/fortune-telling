@@ -1,0 +1,87 @@
+/* 占卜類進階（塔羅洗切挑牌、牌陣排法、六爻梅花盤面、卦例） */
+.dv-saved-head{margin:0 0 10px}
+.dv-saved-head a{margin-left:8px}
+.dv-save{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.dv-save h3{font-size:17px;margin-bottom:6px}
+.dv-save textarea{width:100%;resize:vertical}
+.dv-img{margin-top:14px}
+.dv-img-out img{display:block;max-width:min(100%,360px);margin-top:10px;border:1px solid var(--line-gold);border-radius:6px}
+
+/* 步驟列 */
+.dv-steps{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.dv-steps span{font-size:12.5px;padding:3px 12px;border:1px solid var(--line);border-radius:99px;color:var(--faint);letter-spacing:.08em}
+.dv-steps span.on{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-soft)}
+.dv-steps span.done{color:var(--muted)}
+
+/* 牌背 */
+.dv-back,.dv-fc{background:repeating-linear-gradient(45deg,rgba(217,181,106,.13) 0 5px,transparent 5px 10px),radial-gradient(circle,#1b2450,#0a0f22);border:1px solid var(--gold);border-radius:6px}
+
+/* 洗牌 */
+.dv-deck{position:relative;width:110px;height:178px;margin:14px auto;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.dv-deck .dv-back{position:absolute;inset:0;transform:translate(calc(var(--i) * -1.5px),calc(var(--i) * -1.5px))}
+.dv-deck.shuffling{cursor:grabbing}
+.dv-deck.shuffling .dv-back:nth-child(odd){animation:dvShufL .28s ease-in-out infinite}
+.dv-deck.shuffling .dv-back:nth-child(even){animation:dvShufR .28s ease-in-out infinite}
+@keyframes dvShufL{0%,100%{transform:translate(0,0)}50%{transform:translate(-46px,-6px) rotate(-8deg)}}
+@keyframes dvShufR{0%,100%{transform:translate(0,0)}50%{transform:translate(46px,-4px) rotate(8deg)}}
+#tShuf{touch-action:none;user-select:none;-webkit-user-select:none}
+
+/* 切牌 */
+.dv-piles{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.dv-pile{background:none;border:1px solid transparent;border-radius:6px;padding:8px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px}
+.dv-pile:hover,.dv-pile:focus-visible{border-color:var(--gold);background:var(--gold-soft)}
+.dv-pstack{position:relative;width:70px;height:112px;display:block}
+.dv-pstack .dv-back{position:absolute;inset:0;transform:translate(calc(var(--i) * -2px),calc(var(--i) * -2px))}
+
+/* 扇形挑牌 */
+.dv-fan{position:relative;width:100%;max-width:760px;margin:6px auto 0;overflow:hidden}
+.dv-fc{position:absolute;left:50%;bottom:8px;width:52px;height:84px;margin-left:-26px;padding:0;transform-origin:50% 310%;transform:rotate(var(--r));transition:transform .18s,opacity .25s;cursor:pointer}
+.dv-fc:hover,.dv-fc:focus-visible{transform:rotate(var(--r)) translateY(-12px);outline:none;border-color:var(--gold-bright)}
+.dv-fc.picked{transform:rotate(var(--r)) translateY(-34px);opacity:.25;cursor:default}
+
+/* 牌陣排法 */
+.dv-layout{display:grid;gap:12px 10px;justify-content:center;margin-top:14px;--cw:98px}
+.dv-layout .tcard,.dv-year .tcard{width:var(--cw)}
+.dv-layout .tcard .inner,.dv-year .tcard .inner{aspect-ratio:3/5}
+.dv-layout .tcard .face,.dv-year .tcard .face{padding:6px 4px}
+.dv-layout .tcard .face .art,.dv-year .tcard .face .art{font-size:30px}
+.dv-layout .tcard .face b,.dv-year .tcard .face b{font-size:13px}
+.dv-layout .tcard .face small,.dv-year .tcard .face small{font-size:9.5px}
+.dv-layout .tcard .back,.dv-year .tcard .back{font-size:20px}
+.dv-layout .tcard .pos,.dv-year .tcard .pos{font-size:11.5px;letter-spacing:0;line-height:1.3}
+.dv-year{position:relative;width:min(100%,600px);aspect-ratio:1;margin:14px auto 0;--cw:70px}
+.dv-year .tcard{position:absolute;transform:translate(-50%,-50%)}
+.dv-year .tcard:last-child .inner{box-shadow:0 0 0 2px var(--gold-soft)}
+@media (max-width:560px){
+  .dv-layout{--cw:60px;gap:8px 6px}
+  .dv-layout .tcard .face .art{font-size:20px}
+  .dv-layout .tcard .face b{font-size:11px}
+  .dv-layout .tcard .face small{display:none}
+  .dv-year{--cw:46px}
+  .dv-year .tcard .face .art{font-size:16px}
+  .dv-year .tcard .face b{font-size:9.5px}
+  .dv-year .tcard .face small,.dv-year .tcard .face .no{display:none}
+  .dv-year .tcard .pos{font-size:10px}
+}
+
+/* 六爻、梅花盤面 */
+.ly-table .dv-mvrow td{background:rgba(217,100,75,.06)}
+.dv-zhi{margin:6px 0 0;padding-left:1.6em;display:grid;gap:6px}
+.dv-zhi li{font-size:14px;line-height:1.75}
+.dv-zhi li.mv::marker{color:var(--cinnabar)}
+.dv-classic{margin:6px 0;font-family:var(--f-read);font-size:15.5px;line-height:1.85}
+.dv-classic .tag{margin-right:8px;font-family:var(--f-body)}
+.dv-plain{color:var(--muted);margin:2px 0 6px}
+.dv-yao{border-left:2px solid var(--line-gold);padding:2px 0 2px 12px;margin:10px 0}
+.dv-yao>b{font-family:var(--f-display);color:var(--gold-bright)}
+.dv-hx5{gap:14px;margin:10px 0}
+.dv-hx5 .hx-lines{width:80px}
+.dv-dayan{margin-top:10px}
+.dv-dayan td,.dv-dayan th{font-size:12.5px;white-space:nowrap}
+.dv-mlines{display:flex;flex-direction:column;gap:4px;max-width:340px;margin:8px 0 10px}
+.dv-mlines button{display:grid;grid-template-columns:44px 110px 1fr;align-items:center;gap:10px;background:var(--sunk);border:1px solid var(--line);border-radius:3px;padding:6px 10px;color:var(--ink);text-align:left}
+.dv-mlines button:hover{border-color:var(--gold)}
+.dv-mlines .ln{display:block;height:9px;border-radius:2px;background:var(--gold-bright)}
+.dv-mlines .ln.yin{background:linear-gradient(90deg,var(--gold-bright) 0 42%,transparent 42% 58%,var(--gold-bright) 58%)}
+.dv-mlines .ln.mv{box-shadow:0 0 0 2px var(--cinnabar)}
+.dv-pos{font-size:12.5px;color:var(--muted)}

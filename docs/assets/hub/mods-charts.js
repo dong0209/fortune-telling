@@ -1,110 +1,72 @@
-/* 命盤類：八字、紫微斗數、西洋星盤、生命靈數、合婚配對、職運羅盤入口 */
+/* 命盤類：生命靈數、合婚配對、職運羅盤入口 */
 (function(){
 var C=FT.core, esc=HUB.esc;
 var WX_COLOR={木:"#62C6A2",火:"#D9644B",土:"#C9A15A",金:"#E8E2CF",水:"#5B8FE0"};
 function editLink(){return '<p class="small muted" style="margin:6px 0 0">'+HUB.profileSummary(HUB.profile())+'　<a href="#/me">修改生辰</a></p>'}
 
-/* ---------- 八字 ---------- */
-HUB.register("bazi",{title:"八字排盤",cat:"chart",icon:"八",desc:"四柱、十神、藏干、五行力量、喜用神、大運流年",render:async function(el){
-  el.innerHTML=HUB.pageHead("八字排盤","依出生地真太陽時排出四柱八字，列出十神、藏干、納音、十二長生、五行力量、大運與流年。","chart");
-  var p=HUB.needProfile(el,"八字排盤需要出生日期、時間與出生地。");if(!p)return;
-  var n=await HUB.normalized(p), B=FT.bazi.chart(n), yr=new Date().getFullYear();
-  var pill=B.pillars.map(function(x,i){return '<div class="pillar'+(i===2?" day":"")+'"><div class="pos">'+x.label+'</div><div class="god">'+esc(x.ganGod)+'</div><div class="gz">'+(x.unknown?"？":x.gan+'<br>'+x.zhi)+'</div><div class="small muted">'+(x.unknown?"時間不詳":esc(x.hide.join(" ")))+'</div><div class="god">'+(x.unknown?"":esc(x.hideGod.join(" ")))+'</div></div>'}).join("");
-  var rows=B.pillars.map(function(x){return '<tr><td>'+x.label+'</td><td>'+(x.unknown?"—":x.gan+x.zhi)+'</td><td>'+(x.unknown?"—":x.ganWx+x.zhiWx)+'</td><td>'+(x.unknown?"—":esc(x.nayin))+'</td><td>'+(x.unknown?"—":esc(x.dishi))+'</td><td>'+(x.unknown?"—":esc(x.xunkong))+'</td></tr>'}).join("");
-  var power=B.power.map(function(w){return '<div class="meter-row"><span>'+w.wx+'</span><div class="bar"><i style="width:'+w.pct+'%;background:'+WX_COLOR[w.wx]+'"></i></div><span class="num">'+w.pct+'%</span></div>'}).join("");
-  var dy=B.dayun.map(function(x){var now=yr>=x.startYear&&yr<=x.endYear;return '<div class="'+(now?"now":"")+'"><b>'+esc(x.gz)+'</b>'+x.startAge+'–'+x.endAge+' 歲<br><span class="small muted">'+x.startYear+'–'+x.endYear+'</span></div>'}).join("");
-  var ln=[];for(var y=yr;y<yr+6;y++)ln.push(FT.bazi.liunian(B,y));
-  el.insertAdjacentHTML("beforeend",
-    '<section class="panel-box pad"><p class="eyebrow"><span>四柱</span>Four Pillars</p>'+editLink()+'<p class="small muted">'+esc(B.lunarText)+'・屬'+esc(B.animal)+'・'+esc(n.note)+'</p><div class="pillars">'+pill+'</div>'+
-    '<div class="tscroll" style="margin-top:10px"><table><thead><tr><th>柱</th><th>干支</th><th>五行</th><th>納音</th><th>十二長生</th><th>旬空</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
-    '<div class="mini-kv" style="margin-top:10px"><div><span>命宮</span>'+esc(B.mingGong)+'</div><div><span>身宮</span>'+esc(B.shenGong)+'</div><div><span>胎元</span>'+esc(B.taiYuan)+'</div><div><span>起運</span>'+B.yunStart.y+' 年 '+B.yunStart.m+' 個月後（'+(B.yunStart.forward?"順":"逆")+'行）</div></div></section>'+
-    '<div class="grid2"><section class="panel-box pad"><p class="eyebrow"><span>五行</span>Elements</p><h2 style="font-size:18px;margin-bottom:8px">日主'+B.dayMaster+B.dayMasterWx+'，'+(B.strong?"身強":"身弱")+'（同黨 '+B.ratio+'%）</h2>'+power+
-      '<p class="read" style="margin:10px 0 0">喜用五行：<b style="color:var(--gold-bright)">'+B.fav.join("、")+'</b>。'+(B.strong?"日主力量足，喜歡能發揮、消耗與約束自己的五行（食傷、財、官殺）。":"日主力量偏弱，喜歡生扶自己的五行（印、比劫）。")+'</p><p class="small muted">採簡化權重（天干 1、地支藏干依本中餘氣、月令加倍），格局與調候未納入，僅供參考。</p></section>'+
-    '<section class="panel-box pad"><p class="eyebrow"><span>流年</span>Annual</p><div class="tscroll"><table><thead><tr><th>年</th><th>干支</th><th>十神</th><th>重點</th></tr></thead><tbody>'+
-      ln.map(function(x){return '<tr><td>'+x.year+'</td><td>'+esc(x.gz)+'</td><td>'+x.god+(x.fav?' <span class="saved-pill">喜</span>':"")+'</td><td style="white-space:normal">'+esc(FT.bazi.GOD_TEXT[x.god])+(x.dayRel.indexOf("六沖")>=0?"　流年沖日支，生活與感情變動較大。":"")+(x.yearRel.indexOf("六沖")>=0?"　沖太歲。":"")+'</td></tr>'}).join("")+'</tbody></table></div></section></div>'+
-    '<section class="panel-box pad"><p class="eyebrow"><span>大運</span>Decades</p><div class="yun">'+dy+'</div><p style="margin:14px 0 0"><a class="btn-line" href="career.html">用八字看職涯：前往職運羅盤</a></p></section>');
-}});
-
-/* ---------- 紫微斗數 ---------- */
-var ZW={紫微:"帝王星，有主見、重面子，適合掌舵與決策，需要被尊重的舞台。",天機:"智慧星，反應快、善謀略，喜歡變化與學習，容易想太多。",太陽:"光明星，熱情大方、樂於付出，重名聲，適合面向人群。",
-  武曲:"財星，務實果斷、重結果，理財與執行力強，感情表達較直接。",天同:"福星，溫和隨緣、重享受，人緣好，需要一點壓力才會積極。",廉貞:"次桃花與囚星，聰明有手腕，愛恨分明，懂規則也敢挑戰規則。",
-  天府:"庫星，穩重保守、善守財，有包容力，適合管理資源與團隊。",太陰:"財星與田宅主，細膩溫柔、重家庭與安全感，擅長規劃與累積。",貪狼:"桃花與才藝星，多才多藝、交際廣，慾望強，適合斜槓發展。",
-  巨門:"暗星，口才好、觀察力強，擅長研究與辯論，要留意口舌是非。",天相:"印星，公正熱心、善協調，是最好的輔佐者，重外表與禮節。",天梁:"蔭星，有長者風範、愛照顧人，原則性強，常逢凶化吉。",
-  七殺:"將星，膽大果敢、不怕挑戰，獨立性強，人生起伏中求突破。",破軍:"耗星，敢破敢立、喜歡創新，適合開創與改革，消耗也大。"};
-var LAYOUT={巳:[1,1],午:[1,2],未:[1,3],申:[1,4],辰:[2,1],酉:[2,4],卯:[3,1],戌:[3,4],寅:[4,1],丑:[4,2],子:[4,3],亥:[4,4]};
-function hourIndex(hh,noTime){if(noTime)return 6;return hh===23?12:Math.floor((hh+1)/2)}
-HUB.register("ziwei",{title:"紫微斗數",cat:"chart",icon:"紫",desc:"十二宮命盤、主星與四化、大限與流年",render:async function(el,params){
-  el.innerHTML=HUB.pageHead("紫微斗數","依農曆生辰排出十二宮命盤，看主星、輔星、四化與大限。命盤由開源函式庫 iztro 推算。","chart");
-  var p=HUB.needProfile(el,"紫微斗數需要出生日期與時辰。");if(!p)return;
-  el.insertAdjacentHTML("beforeend",'<p class="loading" id="zwL">排盤中…</p>');
-  var n=await HUB.normalized(p);await HUB.need([HUB.DATA_FILES.iztro]);
-  var a=iztro.astro.bySolar(n.y+"-"+n.m+"-"+n.d,hourIndex(n.hh,n.noTime),n.gender,true,"zh-TW");
-  var yr=+(params.y||new Date().getFullYear()), h=a.horoscope(yr+"-7-1"), yNames=h.yearly.palaceNames, dNames=h.decadal.palaceNames;
-  document.getElementById("zwL").remove();
-  var soulIdx=a.palaces.findIndex(function(x){return x.name==="命宮"});
-  var cells=a.palaces.map(function(pl,i){
-    var g=LAYOUT[pl.earthlyBranch];
-    var major=pl.majorStars.map(function(s){return '<span style="color:var(--gold-bright)">'+esc(s.name)+'</span>'+(s.brightness?'<small class="muted">'+esc(s.brightness)+'</small>':"")+(s.mutagen?'<span class="mu '+s.mutagen+'">'+s.mutagen+'</span>':"")}).join(" ")||'<span class="muted" style="font-size:12px">空宮</span>';
-    var minor=pl.minorStars.map(function(s){return esc(s.name)+(s.mutagen?'<span class="mu '+s.mutagen+'">'+s.mutagen+'</span>':"")}).join(" ");
-    return '<div class="pal'+(i===soulIdx?" hl":"")+'" style="grid-row:'+g[0]+';grid-column:'+g[1]+'"><div class="pn"><span>'+esc(pl.name)+(pl.isBodyPalace?"・身":"")+'</span><span>'+esc(pl.heavenlyStem+pl.earthlyBranch)+'</span></div><div class="st">'+major+'</div><div style="font-size:11.5px;line-height:1.4">'+minor+'</div><div class="muted" style="font-size:11px">'+pl.decadal.range.join("–")+'歲・流年'+esc(yNames[i]||"")+'</div></div>'}).join("");
-  cells+='<div class="pal center"><b style="font-family:var(--f-display);font-size:17px;color:var(--gold-bright)">'+esc(a.fiveElementsClass)+'</b><span class="muted">命主 '+esc(a.soul)+'・身主 '+esc(a.body)+'</span><span class="muted">'+esc(a.lunarDate)+' '+esc(a.time)+'</span><span class="muted">'+esc(a.chineseDate)+'</span></div>';
-  var soul=a.palaces[soulIdx], soulStars=soul.majorStars.length?soul.majorStars:a.palaces[(soulIdx+6)%12].majorStars;
-  var reading=soulStars.map(function(s){return '<p class="read" style="margin:4px 0"><b>'+esc(s.name)+'</b>：'+esc(ZW[s.name]||"")+'</p>'}).join("");
-  var keyPal=["命宮","財帛","官祿","夫妻","遷移","疾厄"].map(function(nm){var x=a.palaces.find(function(pp){return pp.name===nm});if(!x)return "";var st=x.majorStars.map(function(s){return s.name+(s.mutagen?"化"+s.mutagen:"")}).join("、")||"空宮（借對宮）";return '<tr><td>'+nm+'</td><td>'+esc(st)+'</td></tr>'}).join("");
-  el.insertAdjacentHTML("beforeend",'<div class="toolbar"><a class="btn-line" href="#/ziwei?y='+(yr-1)+'&focus=no">← '+(yr-1)+'</a><b>流年 '+yr+'（'+esc(h.yearly.heavenlyStem+h.yearly.earthlyBranch)+'）・大限在'+esc(dNames[0]?a.palaces[h.decadal.index].name:"")+'</b><a class="btn-line" href="#/ziwei?y='+(yr+1)+'&focus=no">'+(yr+1)+' →</a></div>'+
-    '<section class="panel-box pad">'+editLink()+'<div class="palaces" style="margin-top:10px">'+cells+'</div><p class="small muted">金框為命宮。宮位右下為大限歲數與流年宮名。</p></section>'+
-    '<div class="grid2"><section class="panel-box pad"><h2 style="font-size:18px">命宮主星'+(soul.majorStars.length?"":"（命宮無主星，借遷移宮）")+'</h2>'+reading+'</section>'+
-    '<section class="panel-box pad"><h2 style="font-size:18px">重要宮位</h2><div class="tscroll"><table><tbody>'+keyPal+'</tbody></table></div><p class="small muted">四化：祿（順利、得）、權（掌控、強）、科（名聲、貴人）、忌（執著、阻礙）。</p></section></div>');
-}});
-
-/* ---------- 星盤 ---------- */
-function wheelSVG(R){
-  var base=R.asc?R.asc.lon:0, S=FT.astro.SIGNS, cx=230, cy=230, r1=220, r2=186, r3=150;
-  function pt(lon,r){var a=(180+(lon-base))*Math.PI/180;return [cx+r*Math.cos(a),cy-r*Math.sin(a)]}
-  var s='<svg viewBox="0 0 460 460" role="img" aria-label="本命星盤"><circle cx="230" cy="230" r="'+r1+'" fill="rgba(14,20,42,.6)" stroke="var(--gold)"/><circle cx="230" cy="230" r="'+r2+'" fill="none" stroke="var(--line-gold)"/><circle cx="230" cy="230" r="'+r3+'" fill="none" stroke="var(--line)"/>';
-  for(var i=0;i<12;i++){var a=pt(i*30,r1),b=pt(i*30,r2),m=pt(i*30+15,(r1+r2)/2);
-    s+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="var(--line-gold)"/><text x="'+m[0].toFixed(1)+'" y="'+(m[1]+6).toFixed(1)+'" text-anchor="middle" font-size="17" fill="var(--gold)">'+S[i].s+'</text>'}
-  if(R.asc){for(var hI=0;hI<12;hI++){var hl=Math.floor(R.asc.lon/30)*30+hI*30, p1=pt(hl,r2), p2=pt(hl,40), hm=pt(hl+15,r3-14);
-    s+='<line x1="'+p1[0].toFixed(1)+'" y1="'+p1[1].toFixed(1)+'" x2="'+p2[0].toFixed(1)+'" y2="'+p2[1].toFixed(1)+'" stroke="var(--line)" stroke-dasharray="2 4"/><text x="'+hm[0].toFixed(1)+'" y="'+(hm[1]+4).toFixed(1)+'" text-anchor="middle" font-size="11" fill="var(--faint)">'+(hI+1)+'</text>'}
-    var A1=pt(R.asc.lon,r1+6),A2=pt(R.asc.lon+180,r1+6),M1=pt(R.mc.lon,r1+6),M2=pt(R.mc.lon+180,r1+6);
-    s+='<line x1="'+A1[0]+'" y1="'+A1[1]+'" x2="'+A2[0]+'" y2="'+A2[1]+'" stroke="var(--gold-bright)" stroke-width="1.2"/><line x1="'+M1[0]+'" y1="'+M1[1]+'" x2="'+M2[0]+'" y2="'+M2[1]+'" stroke="var(--gold-bright)" stroke-width=".8" stroke-dasharray="4 3"/>'}
-  var placed=[];
-  R.planets.forEach(function(p){var lon=p.lon;placed.forEach(function(q){if(Math.abs(((lon-q+540)%360)-180)<6)lon+=7});placed.push(lon);
-    var a=pt(lon,r3-30), b=pt(p.lon,r2);
-    s+='<line x1="'+b[0].toFixed(1)+'" y1="'+b[1].toFixed(1)+'" x2="'+pt(p.lon,r2-8)[0].toFixed(1)+'" y2="'+pt(p.lon,r2-8)[1].toFixed(1)+'" stroke="var(--gold-bright)"/><text x="'+a[0].toFixed(1)+'" y="'+(a[1]+6).toFixed(1)+'" text-anchor="middle" font-size="18" fill="var(--ink)">'+p.sym+'</text>'});
-  var idx={};R.planets.forEach(function(p){idx[p.name]=p});
-  R.aspects.filter(function(x){return x.type!=="合相"}).slice(0,16).forEach(function(x){var a=pt(idx[x.a].lon,40),b=pt(idx[x.b].lon,40);
-    var col=x.tone==="張力"||x.tone==="拉扯"?"var(--cinnabar)":"var(--jade)";
-    s+='<line x1="'+a[0].toFixed(1)+'" y1="'+a[1].toFixed(1)+'" x2="'+b[0].toFixed(1)+'" y2="'+b[1].toFixed(1)+'" stroke="'+col+'" stroke-opacity=".55"/>'});
-  return s+'<circle cx="230" cy="230" r="40" fill="none" stroke="var(--line)"/></svg>';
+/* ---------- 生命靈數（第二期：兩種算法、大師數、九宮連線、流年流月、命例） ---------- */
+var NKEY="wanxiang.numerologyOpts";
+function loadNO(){var s=null;try{s=JSON.parse(localStorage.getItem(NKEY))}catch(e){}return Object.assign({method:"digits",keepMaster:true,gridExtra:true},s||{})}
+if(typeof CASES!=="undefined"&&CASES.registerExport)CASES.registerExport(NKEY);
+/* 九宮格位置：左欄 1 2 3（由下往上）、中欄 4 5 6、右欄 7 8 9 */
+function nuPos(d){return {c:Math.floor((d-1)/3),r:2-((d-1)%3)}}
+function nuGrid(R){
+  var cells=[3,6,9,2,5,8,1,4,7].map(function(d){var c=R.counts[d]||0;
+    return '<div class="nu-cell'+(c?" on":"")+'"><b>'+(c?String(d).repeat(Math.min(c,4)):d)+'</b>'+(c>1?'<small>×'+c+'</small>':"")+'</div>'}).join("");
+  var svg='<svg class="nu-lines" viewBox="0 0 300 300" aria-hidden="true">'+R.lines.map(function(l){var a=nuPos(l.nums[0]), b=nuPos(l.nums[2]);
+    return '<line x1="'+(a.c*100+50)+'" y1="'+(a.r*100+50)+'" x2="'+(b.c*100+50)+'" y2="'+(b.r*100+50)+'"/>'}).join("")+'</svg>';
+  return '<div class="nu-grid">'+cells+svg+'</div>';
 }
-function deg(x){var d=Math.floor(x), m=Math.round((x-d)*60);if(m===60){d++;m=0}return d+"°"+C.pad2(m)+"′"}
-HUB.register("astro",{title:"西洋星盤",cat:"chart",icon:"☉︎",desc:"本命盤、上升星座、行星落宮與相位",render:async function(el){
-  el.innerHTML=HUB.pageHead("西洋星盤","以出生地經緯度與時間計算行星位置、上升與天頂，宮位採整宮制。行星位置由 astronomy-engine 計算。","chart");
-  var p=HUB.needProfile(el,"星盤需要出生日期、時間與出生地。");if(!p)return;
-  var n=await HUB.normalized(p);await HUB.need([HUB.DATA_FILES.astronomy]);
-  var R=FT.astro.natal(n), sun=R.planets[0], moon=R.planets[1];
-  var big='<div class="kv"><div><span class="lab">太陽</span><b>'+sun.sign.s+" "+sun.sign.n+'</b></div><div><span class="lab">月亮</span><b>'+moon.sign.s+" "+moon.sign.n+'</b></div><div><span class="lab">上升</span><b>'+(R.asc?R.asc.sign.s+" "+R.asc.sign.n:"時間不詳")+'</b></div><div><span class="lab">天頂</span><b>'+(R.mc?R.mc.sign.s+" "+R.mc.sign.n:"—")+'</b></div></div>';
-  var table='<div class="tscroll"><table><thead><tr><th>行星</th><th>星座</th><th>度數</th><th>宮位</th></tr></thead><tbody>'+R.planets.map(function(x){return '<tr><td>'+x.sym+' '+x.name+(x.retro?' <span class="small" style="color:var(--cinnabar)">逆</span>':"")+'</td><td>'+x.sign.n+'</td><td class="num">'+deg(x.deg)+'</td><td>'+(x.house||"—")+'</td></tr>'}).join("")+'</tbody></table></div>';
-  var el2=Object.keys(R.elements).map(function(k){return '<div class="meter-row"><span>'+k+'象</span><div class="bar"><i style="width:'+Math.round(R.elements[k]/14*100)+'%;background:var(--gold)"></i></div><span class="num">'+R.elements[k]+'</span></div>'}).join("");
-  el.insertAdjacentHTML("beforeend",'<section class="panel-box pad">'+editLink()+'<div class="grid2" style="margin-top:12px;align-items:start"><div class="wheel">'+wheelSVG(R)+'</div><div>'+big+table+'</div></div></section>'+
-    '<div class="grid2"><section class="panel-box pad"><h2 style="font-size:18px;margin-bottom:8px">行星解讀</h2>'+R.planets.map(function(x){return '<p class="read" style="margin:6px 0;font-size:15px">'+esc(FT.astro.describe(x))+'</p>'}).join("")+(R.asc?'<p class="read" style="margin:6px 0;font-size:15px">上升'+R.asc.sign.n+'：別人第一眼看到的你，帶有'+R.asc.sign.kw+'的氣質。</p>':"")+'</section>'+
-    '<section class="panel-box pad"><h2 style="font-size:18px;margin-bottom:8px">元素平衡</h2>'+el2+'<h2 style="font-size:18px;margin:14px 0 8px">主要相位</h2><div class="tscroll"><table><tbody>'+R.aspects.slice(0,14).map(function(x){return '<tr><td>'+x.a+' '+x.type+' '+x.b+'</td><td>'+x.tone+'</td><td class="num">'+x.orb+'°</td></tr>'}).join("")+'</tbody></table></div><p class="small muted">紅線為四分、對分相（張力），綠線為三分、六分相（和諧）。</p></section></div>');
-}});
-
-/* ---------- 生命靈數 ---------- */
-HUB.register("numerology",{title:"生命靈數",cat:"chart",icon:"數",desc:"生命靈數、生日數、九宮連線與個人流年",render:function(el){
-  el.innerHTML=HUB.pageHead("生命靈數","把出生年月日的數字相加，得到代表天賦與課題的生命靈數，再看九宮格的連線與缺數。","chart");
-  var p=HUB.needProfile(el,"生命靈數只需要國曆生日。");if(!p)return;
-  var R=FT.numbers.lifePath(p.date), yr=new Date().getFullYear();
-  var grid=[[1,4,7],[2,5,8],[3,6,9]];
-  var cells='<div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin:10px 0">'+[3,6,9,2,5,8,1,4,7].map(function(d){var c=R.counts[d]||0;return '<div style="height:64px;border:1px solid '+(c?"var(--gold)":"var(--line)")+';border-radius:3px;display:grid;place-items:center;font-family:var(--f-display);font-size:20px;'+(c?"color:var(--gold-bright);background:var(--gold-soft)":"color:var(--faint)")+'">'+(c?String(d).repeat(Math.min(c,3)):d)+'</div>'}).join("")+'</div>';
-  var LINES=[[1,2,3,"藝術線：重感受與美感"],[4,5,6,"組織線：重秩序與規劃"],[7,8,9,"權力線：重成就與影響力"],[1,4,7,"物質線：務實、重安全感"],[2,5,8,"感情線：重人情與關係"],[3,6,9,"智慧線：重思考與創意"],[1,5,9,"事業線：有毅力、目標明確"],[3,5,7,"人緣線：人際關係好"]];
-  var lines=LINES.filter(function(l){return R.counts[l[0]]&&R.counts[l[1]]&&R.counts[l[2]]}).map(function(l){return '<li>'+l[0]+'-'+l[1]+'-'+l[2]+' '+l[3]+'</li>'});
-  var py=[];for(var y=yr;y<yr+5;y++){var n=FT.numbers.personalYear(p.date,y);py.push('<tr><td>'+y+'</td><td class="num">'+n+'</td><td>'+esc(FT.numbers.PY[n])+'</td></tr>')}
-  el.insertAdjacentHTML("beforeend",'<div class="grid2"><section class="panel-box pad"><div class="big-score"><b>'+R.life+'</b><span>生命靈數</span></div><p class="read">'+esc(R.lifeText)+'</p><div class="mini-kv"><div><span>生日數</span>'+R.birthday+'</div><div><span>態度數</span>'+R.attitude+'</div><div><span>缺數</span>'+(R.missing.join("、")||"無")+'</div></div></section>'+
-    '<section class="panel-box pad"><h2 style="font-size:18px">九宮格</h2>'+cells+(lines.length?'<ul class="notes">'+lines.join("")+'</ul>':'<p class="small muted">沒有完整連線，代表各方面能量分散，可以從缺數補強。</p>')+'</section></div>'+
-    '<section class="panel-box pad"><h2 style="font-size:18px">個人流年</h2><div class="tscroll"><table><tbody>'+py.join("")+'</tbody></table></div></section>');
+var NU_METHOD={digits:"逐位相加：把出生年月日的每一個數字直接加總，再化簡成個位數。",parts:"年月日分別相加：年、月、日各自先化簡，再把三個數相加化簡。"};
+HUB.register("numerology",{title:"生命靈數",cat:"chart",icon:"數",desc:"主命數、天賦數、九宮連線、流年流月，兩種算法與大師數可選",isNew:true,render:function(el,params){
+  el.innerHTML=HUB.pageHead("生命靈數","把出生年月日的數字相加，得到代表天賦與課題的主命數，再看九宮格的連線與缺數、今年與每個月的流年流月數。","chart");
+  var hasC=typeof CASES!=="undefined", subj=hasC&&CASES.subject?CASES.subject(params):HUB.profile();
+  var date=/^\d{4}-\d{2}-\d{2}$/.test(params.d||"")?params.d:(subj&&subj.date);
+  var caseSel="";
+  if(hasC&&CASES.list){var L=CASES.list();if(L.length)caseSel='<div class="field"><label for="nuCase">命例</label><select id="nuCase"><option value="">自己</option>'+L.filter(function(c){return !c.isSelf}).map(function(c){return '<option value="'+esc(c.id)+'"'+(params.case===c.id?" selected":"")+'>'+esc(c.name||c.nick||c.date)+'</option>'}).join("")+'</select></div>'}
+  if(!date){
+    if(caseSel)el.insertAdjacentHTML("beforeend",'<section class="panel-box pad"><div class="form-grid">'+caseSel+'</div></section>');
+    var p=HUB.needProfile(el,"生命靈數只需要國曆生日。");if(!p)return bindCase();date=p.date;
+  }
+  var O=loadNO(), N=FT.numbers, R=N.numerology(date,O), yr=new Date().getFullYear(), mo=new Date().getMonth()+1;
+  var who=params.d?"試算日期":(subj?(subj.isSelf?"你":(subj.name||subj.nick||"這位命例")):"你");
+  var y4=date.slice(0,4), m2=date.slice(5,7), d2=date.slice(8,10);
+  var steps=O.method==="parts"?
+    "年 "+y4+" → "+N.reduceN(N.digitSum(y4),O.keepMaster).chain.join(" → ")+"；月 "+(+m2)+(+m2!==R.parts[1]?" → "+R.parts[1]:"")+"；日 "+(+d2)+(+d2!==R.parts[2]?" → "+R.parts[2]:"")+"；"+R.parts.join(" + ")+" = "+R.talent:
+    date.replace(/-/g,"").split("").join(" + ")+" = "+R.talent;
+  if(R.chain.length>1)steps+="；"+R.chain.join(" → ");
+  var other=N.numerology(date,Object.assign({},O,{method:O.method==="parts"?"digits":"parts"}));
+  var py=[];for(var y=yr-1;y<yr+5;y++){var n=N.personalYear(date,y);py.push('<tr'+(y===yr?' class="nu-now"':"")+'><td>'+y+'</td><td class="num">'+n+'</td><td style="white-space:normal">'+esc(N.PY[n])+'</td></tr>')}
+  var pyNow=N.personalYear(date,yr), pm=[];for(var m=1;m<=12;m++){var k=N.personalMonth(date,yr,m);pm.push('<tr'+(m===mo?' class="nu-now"':"")+'><td>'+m+' 月</td><td class="num">'+k+'</td><td style="white-space:normal">'+esc(N.PM[k])+'</td></tr>')}
+  var miss=R.missing.map(function(d){return '<li><b>缺 '+d+'</b>　'+esc(N.DIGIT[d])+'比較需要後天練習。</li>'}).join("");
+  el.insertAdjacentHTML("beforeend",
+    '<section class="panel-box pad"><div class="form-grid nu-opts">'+caseSel+
+      '<div class="field"><span class="lab">算法</span><div class="seg">'+[["digits","逐位相加"],["parts","年月日分別相加"]].map(function(x){return '<label><input type="radio" name="nuM" value="'+x[0]+'"'+(O.method===x[0]?" checked":"")+'>'+x[1]+'</label>'}).join("")+'</div></div>'+
+      '<div class="field"><label for="nuD">試算其他生日</label><input type="date" id="nuD" min="1900-01-01" max="2100-12-31" value="'+esc(date)+'"></div></div>'+
+      '<label class="check"><input type="checkbox" id="nuK"'+(O.keepMaster?" checked":"")+'>保留大師數（化簡途中遇到 11、22、33 就停下來）</label>'+
+      '<label class="check"><input type="checkbox" id="nuG"'+(O.gridExtra?" checked":"")+'>九宮格加入天賦數與主命數的數字</label>'+
+      '<p class="small muted" style="margin:0">'+esc(NU_METHOD[O.method])+'兩種算法在台灣都很常見，不保留大師數時結果一定相同，差別只在會不會出現 11、22、33。</p></section>'+
+    '<div class="grid2"><section class="panel-box pad"><p class="small muted" style="margin:0 0 6px">'+esc(who)+'・'+esc(date)+(params.d?'　<a href="#/numerology'+(params.case?"?case="+encodeURIComponent(params.case):"")+'">回到命例</a>':"")+'</p>'+
+      '<div class="big-score"><b>'+R.life+'</b><span>主命數'+(R.master?"（大師數）":"")+'</span></div>'+
+      '<p class="read">'+esc(N.LIFE[R.life])+'</p>'+
+      (R.master?'<p class="hint-box">大師數是「還沒化簡完」的數字，帶著 '+(R.life===11?2:R.life===22?4:6)+' 號人的底色，但能量更強、課題也更重。年輕時常覺得壓力大，熟了之後反而是優勢。</p>':"")+
+      '<div class="mini-kv"><div><span>天賦數</span>'+R.talent+'/'+R.life+'</div><div><span>生日數</span>'+R.birthday+'</div><div><span>態度數</span>'+R.attitude+'</div><div><span>'+(O.method==="parts"?"逐位相加":"分別相加")+'時</span>'+other.life+'</div></div>'+
+      '<p class="small muted" style="margin:10px 0 0">算法：'+esc(steps)+'</p>'+
+      '<p class="small" style="margin:8px 0 0"><b>天賦數</b>　化簡前的總和，台灣常寫成「'+R.talent+'/'+R.life+'」，前面的數字代表與生俱來的工具，後面的主命數是這輩子要走的方向。<br><b>生日數</b>　只看出生日，代表別人最先看到的你：'+esc(N.LIFE[R.birthday]||"")+'</p></section>'+
+    '<section class="panel-box pad"><h2 style="font-size:18px">九宮格</h2>'+nuGrid(R)+
+      '<p class="small muted" style="margin:0 0 8px">數字來源：'+esc(R.gridSource.split("").join(" "))+'（0 不計）。三格都有數字就連成一條線。</p>'+
+      (R.lines.length?'<ul class="notes">'+R.lines.map(function(l){return '<li><b>'+l.nums.join("-")+' '+esc(l.name)+'</b>　'+esc(l.text)+'</li>'}).join("")+'</ul>':'<p class="small muted">沒有完整連線，代表能量比較分散，可以從缺數去補強。</p>')+
+      (miss?'<h3 style="font-size:15px;margin:10px 0 4px">缺數</h3><ul class="notes">'+miss+'</ul>':'<p class="small">1 到 9 都有，各方面的能力都有基礎。</p>')+'</section></div>'+
+    '<div class="grid2"><section class="panel-box pad"><h2 style="font-size:18px">個人流年</h2><div class="tscroll"><table><tbody>'+py.join("")+'</tbody></table></div><p class="small muted">流年數＝出生月日＋當年西元年，逐位相加化簡。多數人以國曆 1 月 1 日換年，也有人以生日當天換年。</p></section>'+
+    '<section class="panel-box pad"><h2 style="font-size:18px">'+yr+' 年流月（流年 '+pyNow+'）</h2><div class="tscroll"><table><tbody>'+pm.join("")+'</tbody></table></div><p class="small muted">流月數＝流年數＋月份，再化簡成個位數。</p></section></div>');
+  function base(){return "#/numerology"+(params.case?"?case="+encodeURIComponent(params.case):"")}
+  function save(o){localStorage.setItem(NKEY,JSON.stringify(o));HUB.route()}
+  el.querySelectorAll('input[name="nuM"]').forEach(function(r){r.onchange=function(){O.method=r.value;save(O)}});
+  document.getElementById("nuK").onchange=function(){O.keepMaster=this.checked;save(O)};
+  document.getElementById("nuG").onchange=function(){O.gridExtra=this.checked;save(O)};
+  document.getElementById("nuD").onchange=function(){if(this.value){var b=base();HUB.go(b+(b.indexOf("?")>=0?"&":"?")+"d="+this.value+"&focus=no")}};
+  bindCase();
+  function bindCase(){var cs=document.getElementById("nuCase");if(cs)cs.onchange=function(){HUB.go("#/numerology"+(cs.value?"?case="+encodeURIComponent(cs.value)+"&focus=no":"?focus=no"))}}
 }});
 
 /* ---------- 合婚配對 ---------- */

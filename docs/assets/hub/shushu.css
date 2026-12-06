@@ -1,0 +1,44 @@
+/* 術數：大六壬、奇門遁甲 */
+.ss-term{border:0;background:none;color:inherit;font:inherit;padding:0 1px;cursor:pointer;border-radius:2px;line-height:inherit}
+.ss-term:hover,.ss-term:focus-visible{color:var(--gold-bright);background:var(--gold-soft);outline:none}
+.ss-term.on{color:var(--gold-bright);box-shadow:inset 0 -2px 0 var(--gold)}
+.ss-term.kong{text-decoration:underline dotted var(--cinnabar);text-underline-offset:3px}
+.ss-term.big{font-family:var(--f-display);font-size:20px}
+.ss-term.tagish{font-size:12.5px;padding:2px 10px;border:1px solid var(--line-gold);color:var(--gold-bright);margin:0 4px 4px 0}
+.ss-term.mark{font-size:11px;padding:0 4px;border:1px solid var(--cinnabar);color:var(--ink)}
+.ss-lr{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:760px){.ss-lr{grid-template-columns:1fr}}
+/* 天地盤 4×4 */
+.ss-plate{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,auto);gap:4px;max-width:420px}
+.ss-cell{position:relative;background:var(--sunk);border:1px solid var(--line);border-radius:3px;min-height:72px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ss-cell .ss-gen{font-size:13px;color:var(--gold)}
+.ss-cell .ss-hv .ss-term{font-family:var(--f-display);font-size:24px;line-height:1.1}
+.ss-cell .ss-dun{position:absolute;left:5px;top:3px;font-size:11px;color:var(--muted)}
+.ss-cell .ss-ea{position:absolute;right:5px;bottom:2px;font-size:11px;color:var(--muted)}
+.ss-center{grid-row:2/4;grid-column:2/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border:1px dashed var(--line-gold);border-radius:3px;font-size:13px;padding:8px}
+.ss-center b{font-family:var(--f-display);font-size:20px}
+/* 四課 */
+.ss-kes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ss-ke{display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--sunk);border:1px solid var(--line);border-radius:3px;padding:6px 4px}
+.ss-ke .ss-down{font-family:var(--f-display);font-size:18px;color:var(--muted);border-top:1px solid var(--line);padding-top:2px;min-width:2em;text-align:center}
+.ss-ke .tag{font-size:11px;padding:0 6px}
+.ss-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.ss-tbl th,.ss-tbl td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:center}
+.ss-tbl thead th{color:var(--muted);font-weight:500;font-size:12px}
+/* 說明框 */
+.ss-info{margin-top:14px;border:1px solid var(--line-gold);border-radius:4px;padding:12px 14px;background:var(--gold-soft)}
+.ss-info h3{font-size:16px;margin:0}
+.ss-opts summary{cursor:pointer;color:var(--gold-bright);font-size:14px;margin:4px 0}
+.ss-save{margin-top:16px}
+.ss-save textarea{width:100%}
+/* 奇門九宮 */
+.ss-qm{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-width:520px}
+.ss-qc{background:var(--sunk);border:1px solid var(--line);border-radius:3px;min-height:110px;padding:6px 8px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.ss-qc.is-kong{border-color:var(--cinnabar);border-style:dashed}
+.ss-qc.mid{align-items:center;justify-content:center;border-style:dashed;border-color:var(--line-gold)}
+.ss-qc .ss-qg{color:var(--gold);font-size:13px}
+.ss-qc .ss-qs .ss-term,.ss-qc .ss-qd .ss-term{font-family:var(--f-display);font-size:18px}
+.ss-qc .ss-qs .ss-term.hv{color:var(--gold-bright)}
+.ss-qc .ss-qn{margin-top:auto;font-size:11.5px;color:var(--muted)}
+.ss-qc .ss-qe .ss-term{font-family:var(--f-display);font-size:22px}
+@media (max-width:480px){.ss-qc{min-height:96px;padding:4px 5px}.ss-qc .ss-qs .ss-term,.ss-qc .ss-qd .ss-term{font-size:15px}.ss-cell .ss-hv .ss-term{font-size:20px}}

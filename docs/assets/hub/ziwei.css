@@ -1,0 +1,125 @@
+/* 紫微斗數與八字進階（mods-ziwei.js、mods-bazi.js） */
+/* ---------- 共用：命例列、臨時生辰 ---------- */
+.zw-case{gap:8px}
+.zw-tmp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.zw-tmp input,.zw-tmp select{width:auto}
+.zw-bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.zw-bar .tabs{margin-bottom:0;border-bottom:0}
+.zw-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.zw-opts select{width:auto;max-width:220px}
+.zw-chip{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:3px;background:var(--sunk);color:var(--ink);display:inline-flex;flex-direction:column;align-items:center;line-height:1.25;cursor:pointer;white-space:nowrap}
+.zw-chip small{font-size:10.5px;color:var(--muted)}
+.zw-chip[aria-pressed="true"]{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-soft)}
+.zw-dlg h4,.bz-dlg h4{font-size:14px;margin:12px 0 4px;color:var(--gold)}
+.zw-quote{margin:4px 0;padding:6px 12px;border-left:3px solid var(--gold);font-family:var(--f-display);font-size:16px;background:var(--sunk)}
+.dlg-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* ---------- 紫微：運限列 ---------- */
+.zw-lvtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.zw-lvtabs input,.zw-lvtabs select{width:auto}
+.zw-strip{display:flex;gap:4px;overflow-x:auto;margin-top:8px;padding-bottom:2px;align-items:stretch}
+.zw-strip-lb{flex:none;font-size:12px;color:var(--gold);align-self:center;min-width:52px}
+.zw-strip .zw-chip{flex:none}
+
+/* ---------- 紫微：盤面 ---------- */
+.zw-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.zw-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(158px,auto));gap:3px;min-width:700px}
+.zw-pal{display:flex;flex-direction:column;gap:2px;padding:5px 6px;min-height:158px;cursor:pointer;position:relative;font-size:12px;outline-offset:-2px}
+.zw-pal:focus-visible{outline:2px solid var(--gold-bright)}
+.zw-hd{display:flex;align-items:baseline;gap:4px;border-bottom:1px dashed var(--line);padding-bottom:2px}
+.zw-pn{font-family:var(--f-display);font-size:14px;color:var(--gold)}
+.zw-orig{font-size:10.5px;color:var(--muted)}
+.zw-body{font-size:10.5px;padding:0 3px;border:1px solid var(--cinnabar);color:var(--cinnabar);border-radius:2px}
+.zw-gz{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.zw-s{display:inline-flex;align-items:baseline;gap:1px;margin-right:5px;white-space:nowrap}
+.zw-major .zw-s{font-family:var(--f-display);font-size:15px;font-weight:700;color:var(--gold-bright)}
+.zw-major.zw-empty{color:var(--faint);font-size:12px}
+.zw-minor .zw-s{font-size:12.5px;color:var(--ink)}
+.zw-adj{line-height:1.3}
+.zw-adj .zw-s{font-size:11px;color:var(--muted)}
+.zw-br{font-style:normal;font-size:10px;color:var(--muted);margin-left:1px}
+.zw-wx{font-style:normal;font-size:10px;padding:0 2px;border-radius:2px;margin-left:2px;color:#0A0F22}
+.zw-wx-木{background:#62C6A2}.zw-wx-火{background:#D9644B}.zw-wx-土{background:#C9A15A}.zw-wx-金{background:#E8E2CF}.zw-wx-水{background:#5B8FE0}
+.zw-self{font-size:10px;font-weight:700;margin-left:2px;padding:0 2px;border-radius:2px;border:1px solid currentColor}
+.zw-out{color:#FF9F6B}
+.zw-in{color:#7FD3FF}
+.zw-fh{font-size:10px;margin-left:2px;padding:0 3px;border-radius:2px;border:1px dashed currentColor}
+.zw-fh-祿{color:var(--jade)}.zw-fh-權{color:var(--gold-bright)}.zw-fh-科{color:#9FB4FF}.zw-fh-忌{color:var(--cinnabar)}
+.zw-flow{display:flex;flex-wrap:wrap;gap:0 5px;font-size:10.5px;color:#B79AE6}
+.zw-fly{display:flex;flex-wrap:wrap;gap:2px 6px;font-size:11px;margin-top:2px}
+.zw-fly span{padding:0 3px;border-radius:2px;background:rgba(255,255,255,.05)}
+.zw-fly-祿{color:var(--jade)}.zw-fly-權{color:var(--gold-bright)}.zw-fly-科{color:#9FB4FF}.zw-fly-忌{color:var(--cinnabar)}
+.zw-tomark{font-size:11px;color:var(--gold-bright)}
+.zw-ft{margin-top:auto;display:flex;gap:4px;align-items:flex-end;font-size:10.5px;color:var(--muted)}
+.zw-gods{display:flex;flex-wrap:wrap;gap:0 4px;flex:1;min-width:0}
+.zw-g{color:var(--faint)}
+.zw-cs12{color:#8FB8A8}
+.zw-dec{font-family:var(--f-mono,monospace);color:var(--ink)}
+.zw-ln{font-size:11px;font-weight:700;color:#0A0F22;background:var(--cinnabar);padding:0 4px;border-radius:2px}
+/* 選取狀態 */
+.zw-pal.zw-soul{background:linear-gradient(180deg,rgba(217,181,106,.10),var(--sunk) 60%)}
+.zw-pal.zw-sel{border:2px solid var(--gold-bright);box-shadow:0 0 0 1px rgba(241,213,142,.25),0 0 18px rgba(241,213,142,.18)}
+.zw-pal.zw-tri{border:2px solid var(--jade)}
+.zw-pal.zw-opp{border:2px dashed var(--jade)}
+.zw-pal.zw-taiji{background:radial-gradient(circle at 50% 30%,rgba(241,213,142,.22),var(--sunk) 75%)}
+.zw-pal.zw-taiji .zw-pn{color:var(--gold-bright)}
+.zw-pal.zw-lv{box-shadow:inset 0 0 0 2px rgba(217,100,75,.6)}
+.zw-pal.zw-to{background:rgba(98,198,162,.10)}
+/* 中宮 */
+.zw-center{cursor:default;gap:4px !important;padding:8px}
+.zw-cn{font-size:12px;color:var(--muted)}
+.zw-five{font-family:var(--f-display);font-size:18px;color:var(--gold-bright)}
+.zw-pills{display:flex;gap:4px;justify-content:center;margin-top:2px}
+.zw-pc{display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:3px;padding:2px 6px;min-width:38px;background:rgba(0,0,0,.18)}
+.zw-pc small{font-size:10px;color:var(--muted)}
+.zw-pc b{font-family:var(--f-display);font-size:17px;line-height:1.15}
+.zw-pc .zw-na{font-size:11px;color:var(--muted)}
+.zw-lvrow .zw-pc{border-color:rgba(217,100,75,.5)}
+.zw-lvrow .zw-pc.on{border-color:var(--cinnabar);background:rgba(217,100,75,.14)}
+.zw-lvinfo{color:var(--ink);max-width:95%}
+/* 三種看法 */
+.zw-v-teach .zw-major .zw-s{font-size:18px}
+.zw-v-teach .zw-minor .zw-s{font-size:14px}
+.zw-v-teach .zw-adj .zw-s{font-size:12.5px}
+.zw-v-teach .zw-pn{font-size:16px}
+.zw-v-teach .zw-br{font-size:11.5px;color:var(--gold)}
+.zw-v-zihua .zw-adj,.zw-v-zihua .zw-gods{opacity:.55}
+.zw-v-zihua .zw-self{font-size:11.5px}
+/* 格局、設定 */
+.zw-gj{display:flex;flex-wrap:wrap;gap:6px}
+.zw-gjb{display:inline-flex;flex-direction:column;align-items:flex-start;padding:5px 10px;border:1px solid var(--line);border-radius:3px;background:var(--sunk);color:var(--ink);font-family:var(--f-display);font-size:14px;cursor:pointer;text-align:left}
+.zw-gjb small{font-family:var(--f-body);font-size:11px;color:var(--muted)}
+.zw-gjb.sm{font-size:12.5px;padding:3px 8px}
+.zw-k-good{border-color:var(--jade);color:var(--jade)}
+.zw-k-bad{border-color:var(--cinnabar);color:#FF9A86}
+.zw-k-mid{border-color:var(--gold);color:var(--gold-bright)}
+.zw-off{opacity:.6}
+.zw-rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 16px}
+.zw-shows{display:flex;flex-wrap:wrap;gap:4px 16px}
+.zw-flytbl td,.zw-flytbl th{font-size:12.5px}
+
+/* ---------- 八字 ---------- */
+.bz-ss{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px;min-height:18px}
+.bz-ss button{font-size:11px;padding:1px 5px;border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);cursor:pointer}
+.bz-ss button.吉{border-color:rgba(98,198,162,.7);color:var(--jade)}
+.bz-ss button.凶{border-color:rgba(217,100,75,.7);color:#FF9A86}
+.bz-ss button.中{border-color:var(--line-gold);color:var(--gold)}
+.bz-sslist{display:flex;flex-wrap:wrap;gap:6px}
+.bz-sslist button{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:3px;background:var(--sunk);color:var(--ink);cursor:pointer}
+.bz-sslist button.吉{border-color:rgba(98,198,162,.7)}
+.bz-sslist button.凶{border-color:rgba(217,100,75,.7)}
+.bz-sslist button small{color:var(--muted);font-size:11px;margin-left:4px}
+.bz-ws .meter-row{grid-template-columns:96px 1fr 64px}
+.bz-yun div{cursor:pointer}
+.bz-yun div[aria-pressed="true"]{outline:2px solid var(--gold-bright)}
+.bz-rows tr.on td{background:var(--gold-soft)}
+.bz-rows tr[data-year]{cursor:pointer}
+.bz-teach .pillar .gz{font-size:38px}
+.bz-teach .pillar{padding:10px 0}
+.bz-yy{display:block;font-size:11px;color:var(--muted);font-family:var(--f-body);font-weight:400}
+.bz-why{font-size:13px}
+.bz-why li{margin-bottom:4px}
+.bz-rev form{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bz-rev input{width:auto;min-width:220px;flex:1;max-width:340px}
+.bz-cg{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bz-cg b{font-family:var(--f-display);font-size:28px;color:var(--gold-bright)}

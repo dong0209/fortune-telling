@@ -1,0 +1,23 @@
+/* 西洋星盤進階（mods-astro.js） */
+.a2-tabs{margin-bottom:14px}
+#a2body .wheel{width:100%}
+.a2-h{font-size:18px;margin:0 0 8px}
+.a2-explain{font-size:14px;color:var(--muted);line-height:1.75;border-left:2px solid var(--line-gold);padding:2px 0 2px 10px;margin:4px 0 12px}
+.a2-tool{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:flex-end;margin:0 0 12px}
+.a2-tool label{display:flex;flex-direction:column;gap:4px;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.a2-tool select,.a2-tool input{width:auto;min-width:0;max-width:100%}
+.a2-tool .a2-city{min-width:200px}
+.a2-tool .a2-city input{width:100%}
+.a2-tag{display:inline-block;font-size:11.5px;line-height:1.5;padding:0 6px;border-radius:3px;border:1px solid var(--line-gold);color:var(--gold-bright);margin-left:6px;white-space:nowrap}
+.a2-tag.red{border-color:var(--cinnabar);color:var(--cinnabar)}
+.a2-tag.green{border-color:var(--jade);color:var(--jade)}
+.a2-sg{font-family:var(--f-display)}
+.a2-sg.el-fire{color:#E2826A}.a2-sg.el-earth{color:#C9A15A}.a2-sg.el-air{color:#B9C2DE}.a2-sg.el-water{color:#6E9CEB}
+.a2-legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px}
+.a2-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+details.a2-sub{margin-top:4px}
+details.a2-sub summary{cursor:pointer;color:var(--gold)}
+details.a2-sub table{margin-top:4px;font-size:12.5px}
+details.a2-sub td{padding:4px 8px}
+.a2-range{margin-top:14px}
+@media (max-width:640px){.a2-tool label{flex:1 1 140px}.a2-tool select,.a2-tool input{width:100%}}

@@ -30,19 +30,41 @@ var HUB=(function(){
   function need(list){return Promise.all(list.map(load))}
   var DATA_FILES={tarot:"assets/data/tarot.js",lenormand:"assets/data/lenormand.js",runes:"assets/data/runes.js",dreams:"assets/data/dreams.js",
     zodiac:"assets/data/zodiac.js",shengxiao:"assets/data/shengxiao.js",lots:"assets/data/lots.js",cities:"assets/data/cities-geo.js",cityNames:"assets/cities.js",
+    geju:"assets/data/geju.js",zhouyi:"assets/data/zhouyi.js",wiki:"assets/data/wiki.js",hd:"assets/data/hd.js",
     iztro:"assets/vendor/iztro.min.js",astronomy:"assets/vendor/astronomy.browser.min.js"};
   /* 內容資料檔不存在時回傳 null，讓頁面顯示「準備中」而不是整頁壞掉 */
   function data(name){
-    var key={tarot:"tarot",lenormand:"lenormand",runes:"runes",dreams:"dreams",zodiac:"zodiac",shengxiao:"shengxiao",lots:"lots"}[name];
+    var key={tarot:"tarot",lenormand:"lenormand",runes:"runes",dreams:"dreams",zodiac:"zodiac",shengxiao:"shengxiao",lots:"lots",geju:"geju",zhouyi:"zhouyi",wiki:"wiki",hd:"hd"}[name];
     return load(DATA_FILES[name]).then(function(){return key?(window.FT_DATA||{})[key]||null:true},function(){return null});
   }
   /* ---------- 本機檔案：生辰只存在這台裝置 ---------- */
+  /* 自己＝CASES 裡 isSelf 的命例；其他人＝其餘命例（cases-store.js 沒載入時退回舊的 localStorage 鍵） */
   var PKEY="wanxiang.profile", OKEY="wanxiang.others";
-  function profile(){try{return JSON.parse(localStorage.getItem(PKEY))||null}catch(e){return null}}
-  function saveProfile(p){localStorage.setItem(PKEY,JSON.stringify(p))}
-  function clearProfile(){localStorage.removeItem(PKEY)}
-  function others(){try{return JSON.parse(localStorage.getItem(OKEY))||[]}catch(e){return []}}
-  function saveOthers(list){localStorage.setItem(OKEY,JSON.stringify(list.slice(0,12)))}
+  function hasCases(){return typeof CASES!=="undefined"}
+  function profile(){if(hasCases())return CASES.self()||null;try{return JSON.parse(localStorage.getItem(PKEY))||null}catch(e){return null}}
+  function saveProfile(p){
+    if(!hasCases()){localStorage.setItem(PKEY,JSON.stringify(p));return p}
+    var s=CASES.self(), base=s&&s.id?s:{};
+    return CASES.save(Object.assign({},base,p,{isSelf:true,nick:p.nick||base.nick||"我",name:p.name||base.name||""}));
+  }
+  function clearProfile(){
+    if(hasCases()){var s=CASES.self();if(s&&s.id)CASES.remove(s.id)}
+    localStorage.removeItem(PKEY);
+  }
+  function others(){
+    if(!hasCases()){try{return JSON.parse(localStorage.getItem(OKEY))||[]}catch(e){return []}}
+    return CASES.list().filter(function(c){return !c.isSelf}).map(function(c){return Object.assign({},c,{nick:c.nick||c.name||""})});
+  }
+  /* 合婚等頁面新增的對象：沒有 id 且名單裡找不到同生日同稱呼的，就新增成命例（分組「親友」）；不再限制人數 */
+  function saveOthers(list){
+    if(!hasCases()){localStorage.setItem(OKEY,JSON.stringify(list));return}
+    var cur=others();
+    (list||[]).forEach(function(o){
+      if(!o||!o.date||o.id)return;
+      if(cur.some(function(c){return c.date===o.date&&(c.nick||"")===(o.nick||"")}))return;
+      cur.push(CASES.save(Object.assign({group:["親友"]},o)));
+    });
+  }
   /* 不需要出生地的功能（生肖、星座、命卦）用國曆生日就能算 */
   function quick(p){
     if(!p||!p.date)return null;
@@ -133,6 +155,7 @@ var HUB=(function(){
     current=mod;
     try{await mod.render(view,r.params)}
     catch(e){console.error(e);view.insertAdjacentHTML("beforeend",'<p class="notice">這個功能暫時無法使用：'+esc(e.message)+'</p>')}
+    if(window.UI&&UI.afterRender)UI.afterRender(view,key,r.params);
     if(r.params.focus!=="no")view.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
@@ -157,16 +180,25 @@ function cardHTML(k){var m=HUB.MODS[k];var href=m.href||("#/"+k);
 
 /* ---------- 我的 ---------- */
 HUB.register("me",{title:"我的",tab:"me",render:function(el){
-  var p=HUB.profile(), F=HUB.birthForm(p,{submit:p?"更新我的生辰":"儲存我的生辰"});
-  var others=HUB.others();
-  el.innerHTML='<header class="page-head"><h1>我的</h1><p>生辰只存在這台裝置的瀏覽器裡，不會上傳。清除瀏覽器資料或按下「刪除」就會消失。</p></header>'+
-    '<section class="panel-box pad">'+F.html+(p?'<p style="margin:12px 0 0"><button class="btn-text" id="delMe">刪除這台裝置上的生辰</button></p>':"")+'</section>'+
-    '<section class="panel-box pad"><h2 style="font-size:18px">親友名單</h2><p class="muted small">合婚、配對時可以直接選用。最多 12 位，只存在這台裝置。</p><div id="otherList">'+
-    (others.length?'<div class="tscroll"><table><thead><tr><th>稱呼</th><th>生日</th><th>性別</th><th></th></tr></thead><tbody>'+others.map(function(o,i){return '<tr><td>'+HUB.esc(o.nick||"未命名")+'</td><td>'+HUB.esc(o.date)+'</td><td>'+o.gender+'</td><td><button class="btn-text" data-del="'+i+'">刪除</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="muted small">還沒有親友資料，可以在「合婚配對」頁新增。</p>')+'</div></section>'+
+  var p=HUB.profile(), F=HUB.birthForm(p,{submit:p?"更新我的生辰":"儲存我的生辰",nick:true});
+  var others=HUB.others(), hasC=typeof CASES!=="undefined", clients=hasC?CASES.list({client:true}).length:0, trash=hasC?CASES.list({onlyDeleted:true}).length:0;
+  var recent=others.slice().sort(function(a,b){return (b.updatedAt||"")>(a.updatedAt||"")?1:-1}).slice(0,6);
+  el.innerHTML='<header class="page-head"><h1>我的</h1><p>生辰與命例只存在這台裝置的瀏覽器裡，不會上傳。清除瀏覽器資料就會消失，建議定期匯出備份。</p></header>'+
+    '<section class="panel-box pad"><h2 style="font-size:18px">我自己的生辰</h2>'+F.html+(p?'<p style="margin:12px 0 0"><button class="btn-text" id="delMe">刪除這台裝置上的生辰</button><span class="small muted">（會移到「最近刪除」，30 天內可還原）</span></p>':"")+'</section>'+
+    '<section class="panel-box pad"><h2 style="font-size:18px">命例與親友</h2><p class="muted small">家人、朋友、客戶的生辰都存成「命例」，可以分組、加標籤、記年表與親屬關係，排盤時直接選人。合婚配對也從這裡選對象，不限人數。</p>'+
+    '<div class="mini-kv"><div><span>命例（不含自己）</span>'+others.length+' 位</div><div><span>客戶</span>'+clients+' 位</div><div><span>最近刪除</span>'+trash+' 位</div></div>'+
+    (recent.length?'<p class="small" style="margin:10px 0 0">最近更新：'+recent.map(function(o){return '<a href="#/case?id='+encodeURIComponent(o.id)+'">'+HUB.esc(o.name||o.nick||o.date)+'</a>'}).join("、")+'</p>':"")+
+    '<p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn-gold" href="#/cases">命例管理</a><a class="btn-line" href="#/cases?new=1">新增命例</a><a class="btn-line" href="#/research">命例研究</a><a class="btn-line" href="#/crm">客戶與收款</a></p></section>'+
+    '<section class="panel-box pad"><h2 style="font-size:18px">備份與搬家</h2><p class="muted small">匯出成一個 JSON 檔（含命例、卦例、客戶收款與筆記），換手機或換瀏覽器時再匯入；匯入是合併，不會蓋掉現有資料。</p>'+
+    '<p style="margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-line" id="meExport"'+(hasC?"":" disabled")+'>匯出備份檔</button><a class="btn-line" href="#/cases?view=io">匯入備份／複製貼上</a><a class="btn-line" href="#/cases?view=move">從舊軟體搬家</a></p><p class="small muted" role="status" id="meExportMsg"></p></section>'+
+    '<section class="panel-box pad"><h2 style="font-size:18px">設定</h2><p class="muted small">主題色、字級、字型、節氣背景、盤面與分享圖署名、繁體／簡體介面，以及盤面工具列開關。</p><a class="btn-line" href="#/settings">前往設定</a></section>'+
     '<section class="panel-box pad"><h2 style="font-size:18px">會員與深度報告</h2><p class="muted small">職涯深度報告（36 個月轉職升遷時機、十種學派交叉比對、offer 比較）在「職運羅盤」，需要登入。</p><a class="btn-line" href="career.html">前往職運羅盤</a> <span id="meAccount" class="small muted"></span></section>'+
     '<section class="panel-box pad"><h2 style="font-size:18px">安裝成 App</h2><p class="muted small">手機瀏覽器選單選「加入主畫面」，就能像 App 一樣開啟，常用功能離線也能用。</p><button class="btn-line" id="installBtn" hidden>安裝萬象羅盤</button></section>';
   HUB.bindBirthForm(F.id,function(np,st){HUB.saveProfile(np);st.textContent="已儲存在這台裝置。";setTimeout(HUB.route,500)});
-  var d=document.getElementById("delMe");if(d)d.onclick=function(){if(confirm("要刪除這台裝置上的生辰嗎？")){HUB.clearProfile();HUB.route()}};
-  el.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){var l=HUB.others();l.splice(+b.dataset.del,1);HUB.saveOthers(l);HUB.route()}});
+  var d=document.getElementById("delMe");if(d)d.onclick=function(){if(confirm("要刪除這台裝置上的生辰嗎？（30 天內可在命例管理的「最近刪除」還原）")){HUB.clearProfile();HUB.route()}};
+  var ex=document.getElementById("meExport");if(ex&&hasC)ex.onclick=function(){
+    var o=CASES.exportAll(), t=new Date(), name="wanxiang-backup-"+t.getFullYear()+FT.core.pad2(t.getMonth()+1)+FT.core.pad2(t.getDate())+".json";
+    CASES.download(name,JSON.stringify(o,null,1));document.getElementById("meExportMsg").textContent="已匯出 "+o.cases.length+" 位命例、"+o.readings.length+" 筆卦例。";
+  };
   if(window.__installPrompt){var ib=document.getElementById("installBtn");ib.hidden=false;ib.onclick=function(){window.__installPrompt.prompt()}}
 }});
