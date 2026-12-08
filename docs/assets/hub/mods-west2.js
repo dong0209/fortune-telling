@@ -49,11 +49,34 @@ function bindInfo(el,boxId,lookup){
   el.addEventListener("click",function(e){
     var x=e.target.closest&&e.target.closest(".west-info-x");
     if(x){var bx=x.closest(".west-info");if(bx)bx.hidden=true;return}
-    var t=e.target.closest&&e.target.closest("[data-wi]");if(!t||!el.contains(t)||!el._wiLookup)return;
+    var t=e.target.closest&&e.target.closest("[data-wi]"), svg=e.target.closest&&e.target.closest("svg");
+    if(!el._wiLookup)return;
+    var chip=e.target.closest&&e.target.closest(".west-chip"), cands=null;
+    /* 手機／觸控：點盤面（svg）時，不靠瞄準小字，改列出手指附近的項目變成大按鈕 */
+    if(svg&&el.contains(svg)&&!chip&&(window.matchMedia&&window.matchMedia("(pointer:coarse),(max-width:720px)").matches)){
+      var px=e.clientX, py=e.clientY, list=[].slice.call(svg.querySelectorAll("[data-wi]")).map(function(n){
+        var rc=n.getBoundingClientRect(), dx=Math.max(rc.left-px,0,px-rc.right), dy=Math.max(rc.top-py,0,py-rc.bottom), d=Math.sqrt(dx*dx+dy*dy);
+        var big=!/^(gate|star|pal):/.test(n.getAttribute("data-wi"));
+        if(!big){d=Math.hypot((rc.left+rc.right)/2-px,(rc.top+rc.bottom)/2-py)}
+        return {n:n,d:d,big:big,v:n.getAttribute("data-wi")}}).filter(function(o){return o.d<=26&&!(o.big&&o.d>0)});
+      var seen={};list=list.filter(function(o){if(seen[o.v])return false;seen[o.v]=1;return true});
+      list.sort(function(a,b){return (a.big-b.big)||(a.d-b.d)});
+      cands=list.slice(0,8);if(!cands.length)return;
+      t=cands[0].n;
+    }
+    if(chip)t=chip;
+    if(!t||!el.contains(t))return;
     var sec=t.closest("section"), box=(sec&&sec.querySelector(".west-info"))||document.getElementById(el._wiBox);if(!box)return;
     var v=t.getAttribute("data-wi"), i=v.indexOf(":"), r=el._wiLookup(v.slice(0,i),v.slice(i+1));if(!r)return;
-    el.querySelectorAll("[data-wi].on").forEach(function(o){o.classList.remove("on")});t.classList.add("on");
-    box.innerHTML='<button type="button" class="west-info-x" aria-label="關閉說明">×</button><h3>'+esc(r.title)+'</h3>'+r.html;
+    el.querySelectorAll("[data-wi].on").forEach(function(o){o.classList.remove("on")});
+    var pickHtml="";
+    if(cands){
+      box._pick=cands.map(function(o){var q=o.v, j=q.indexOf(":"), rr=el._wiLookup(q.slice(0,j),q.slice(j+1));return rr?{v:q,label:rr.title.replace(/（.*?）/g,"")}:null}).filter(Boolean);
+      if(box._pick.length<2)box._pick=null;
+    }else if(!chip)box._pick=null;
+    if(box._pick)pickHtml='<div class="west-pick" role="group" aria-label="附近的項目"><p class="west-pick-h">附近有幾個項目，點選要看的：</p>'+box._pick.map(function(o){return '<button type="button" class="west-chip'+(o.v===v?" on":"")+'" data-wi="'+esc(o.v)+'">'+esc(o.label)+'</button>'}).join("")+'</div>';
+    if(!chip)t.classList.add("on");
+    box.innerHTML='<button type="button" class="west-info-x" aria-label="關閉說明">×</button>'+pickHtml+'<h3>'+esc(r.title)+'</h3>'+r.html;
     box.hidden=false;
     var rc=box.getBoundingClientRect();if(rc.top<0||rc.bottom>window.innerHeight)box.scrollIntoView({behavior:"smooth",block:"nearest"});
   });
@@ -345,6 +368,7 @@ HUB.register("humandesign",{title:"人類圖",cat:"chart",icon:"◈",isNew:true,
   function draw(){
     var dv=dayIn.value.split("-").map(Number), isToday=dayIn.value===now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
     var tms=isToday?Date.now():Date.UTC(dv[0],dv[1]-1,dv[2],4,0); /* 非今天取台灣中午 */
+    if(!isFinite(tms)||dv.length<3||dv.some(isNaN)){out.innerHTML='<p class="small muted">請選一個日期。</p>';return}
     var T=HD.transit(R,tms,o), act={};
     Object.keys(R.activations).forEach(function(k){act[k]=Object.assign({},R.activations[k])});
     T.positions.forEach(function(x){act[x.gate]=act[x.gate]||{p:false,d:false};act[x.gate].t=true});

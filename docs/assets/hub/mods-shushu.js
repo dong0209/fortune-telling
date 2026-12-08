@@ -24,20 +24,70 @@ var WIKI=null;
 function wikiAlias(w){var a=w.alias;return Array.isArray(a)?a:typeof a==="string"?a.split(/[、,，\s]+/):[]}
 function wikiFind(sys,t){if(!WIKI||!t)return null;var list=WIKI.filter(function(w){return w&&w.sys===sys});
   return list.filter(function(w){return w.term===t})[0]||list.filter(function(w){return wikiAlias(w).indexOf(t)>=0})[0]||list.filter(function(w){return w.match&&w.match.value!=null&&w.match.value===t})[0]||null}
+/* 盤面互動：點宮格（整格都可點）→ 盤下方出現大按鈕清單，列出這一格的每個項目，
+ * 手機不必瞄準小字；說明框移到被點的區塊正下方，並捲到看得見的位置。 */
+var CELL_SEL=".ss-cell,.ss-qc,.ss-ke";
+var KIND_LABEL={gen:"天將",zhi:"地支",lq:"六親",chuan:"三傳",kong:"空亡",god:"八神",star:"九星",door:"八門",stem:"天干",ma:"馬星"};
+function chipLabel(b){
+  var k=b.dataset.k, lab=KIND_LABEL[k]||"";
+  if(k==="zhi"&&b.closest(".ss-hv"))lab="天盤";
+  if(k==="stem")lab=b.classList.contains("hv")?"天盤干":b.closest(".ss-qe")?"中宮":"地盤干";
+  return (lab?lab+" ":"")+b.dataset.t;
+}
+function placeBox(box,after){
+  if(after&&after.parentNode&&box.previousElementSibling!==after)after.parentNode.insertBefore(box,after.nextSibling);
+}
+function reveal(x){
+  if(!x||!x.getBoundingClientRect)return;var r=x.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
+  if(r.top<0||r.bottom>vh)x.scrollIntoView({behavior:"smooth",block:r.height>vh*.8?"start":"nearest"});
+}
+function anchorOf(b){
+  return b.closest(".ss-pick")||b.closest(".ss-plate,.ss-qm,.ss-kes,.tscroll,.mini-kv,.kv")||b.closest("p,div");
+}
+function showTerm(root,b,anchor){
+  var box=root._ssBox, lookup=root._ssLookup, sys=root._ssSys;
+  root.querySelectorAll(".ss-term.on").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
+  var info=lookup(b.dataset.k,b.dataset.t)||{title:b.dataset.t,body:"這個項目的說明準備中。"};
+  var wk=wikiFind(sys,info.wiki||b.dataset.t)||(info.wiki2?wikiFind(sys,info.wiki2):null);
+  box.innerHTML='<button type="button" class="ss-info-x" aria-label="關閉說明">×</button><h3>'+esc(info.title)+'</h3><p class="read" style="margin:4px 0">'+esc(info.body||"這個項目的說明準備中。")+'</p>'+
+    (wk?'<div class="card-read"><p class="small" style="margin:0 0 4px;color:var(--gold)">小百科・'+esc(wk.term)+'</p><p class="small" style="margin:0">'+esc(wk.body)+'</p></div>':"")+
+    (info.src?'<p class="small muted" style="margin:6px 0 0">名稱出處：'+esc(info.src)+'</p>':"");
+  placeBox(box,anchor||anchorOf(b));
+  box.hidden=false;
+  reveal(box);
+}
+function openPick(root,cell,first){
+  var terms=[].slice.call(cell.querySelectorAll(".ss-term"));if(!terms.length)return;
+  var host=cell.closest(".ss-plate,.ss-qm,.ss-kes")||cell;
+  var pk=root.querySelector(".ss-pick");
+  if(!pk){pk=document.createElement("div");pk.className="ss-pick";pk.setAttribute("role","group")}
+  if(pk.previousElementSibling!==host)host.parentNode.insertBefore(pk,host.nextSibling);
+  root.querySelectorAll(".ss-sel").forEach(function(x){x.classList.remove("ss-sel")});cell.classList.add("ss-sel");
+  var cap=cell.getAttribute("data-cap")||"";
+  pk.setAttribute("aria-label",(cap||"這一格")+"的項目");
+  pk.innerHTML='<p class="ss-pick-h">'+esc(cap||"這一格")+'<span class="muted">：點選要看的項目</span></p><div class="ss-pick-row">'+
+    terms.map(function(t,i){return '<button type="button" class="ss-term ss-chip" data-k="'+esc(t.dataset.k)+'" data-t="'+esc(t.dataset.t)+'" data-i="'+i+'">'+esc(chipLabel(t))+'</button>'}).join("")+'</div>';
+  var idx=Math.max(0,terms.indexOf(first));
+  showTerm(root,pk.querySelectorAll(".ss-chip")[idx],pk);
+  /* 讓「按鈕清單＋說明」一起看得見；放不下就至少讓清單頂端靠上 */
+  var a=pk.getBoundingClientRect(), z=root._ssBox.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
+  if(a.top<60||z.bottom>vh)window.scrollBy({top:a.top-70,behavior:"smooth"});
+}
 function bindInfo(root,box,sys,lookup){
   HUB.data("wiki").then(function(w){WIKI=Array.isArray(w)?w:null});
   root._ssBox=box;root._ssLookup=lookup;root._ssSys=sys;
   if(root._ssBound)return;root._ssBound=true;
   root.addEventListener("click",function(e){
-    var b=e.target.closest(".ss-term");if(!b||!root.contains(b))return;
-    var box=root._ssBox, lookup=root._ssLookup, sys=root._ssSys;if(!box)return;
-    root.querySelectorAll(".ss-term.on").forEach(function(x){x.classList.remove("on")});b.classList.add("on");
-    var info=lookup(b.dataset.k,b.dataset.t)||{title:b.dataset.t,body:"這個項目的說明準備中。"};
-    var wk=wikiFind(sys,info.wiki||b.dataset.t)||(info.wiki2?wikiFind(sys,info.wiki2):null);
-    box.innerHTML='<h3>'+esc(info.title)+'</h3><p class="read" style="margin:4px 0">'+esc(info.body)+'</p>'+
-      (wk?'<div class="card-read"><p class="small" style="margin:0 0 4px;color:var(--gold)">小百科・'+esc(wk.term)+'</p><p class="small" style="margin:0">'+esc(wk.body)+'</p></div>':"")+
-      (info.src?'<p class="small muted" style="margin:6px 0 0">名稱出處：'+esc(info.src)+'</p>':"");
-    box.hidden=false;
+    /* 巢狀綁定（#view 與結果區）只讓最內層處理一次；說明框已不在這個區塊時不處理 */
+    if(e._ssDone)return;
+    var box=root._ssBox;if(!box||!box.isConnected||!root.contains(box))return;
+    e._ssDone=true;
+    if(e.target.closest(".ss-info-x")){box.hidden=true;root.querySelectorAll(".ss-term.on").forEach(function(x){x.classList.remove("on")});return}
+    var b=e.target.closest(".ss-term");
+    var cell=!e.target.closest(".ss-pick")&&e.target.closest(CELL_SEL);
+    if(cell&&root.contains(cell)){openPick(root,cell,b);return}
+    if(!b||!root.contains(b))return;
+    showTerm(root,b);
   });
 }
 
@@ -120,13 +170,13 @@ function lrCompute(d){
 var LR_POS=[[5,0,0],[6,0,1],[7,0,2],[8,0,3],[9,1,3],[10,2,3],[11,3,3],[0,3,2],[1,3,1],[2,3,0],[3,2,0],[4,1,0]];
 function lrRender(R,d){
   var cells=LR_POS.map(function(p){var c=R.plate[p[0]];
-    return '<div class="ss-cell" style="grid-row:'+(p[1]+1)+';grid-column:'+(p[2]+1)+'">'+
+    return '<div class="ss-cell" data-cap="'+esc("地盤"+c.earthName+"位・遁干"+(c.dun||"空"))+'" style="grid-row:'+(p[1]+1)+';grid-column:'+(p[2]+1)+'">'+
       '<span class="ss-gen">'+term("gen",c.general,c.genShort)+'</span>'+
       '<span class="ss-hv">'+term("zhi",c.heavenName,null,c.kong?"kong":"")+'</span>'+
       '<span class="ss-dun">'+(c.dun||"空")+'</span><span class="ss-ea">'+c.earthName+'</span></div>'}).join("");
   var center='<div class="ss-center"><b>'+esc(R.dayGz)+'日</b><span>'+esc(R.jiangName)+'加'+esc(R.shiName)+'</span><span>'+(R.input.day?"晝":"夜")+'貴・'+esc(R.guiren.name)+'（'+R.guiren.dir+'行）</span><span class="small muted">外圈小字為地盤</span></div>';
   var ke=[3,2,1,0].map(function(i){var k=R.ke[i];
-    return '<div class="ss-ke"><span class="lab">第'+"一二三四"[i]+'課</span>'+term("gen",k.upInfo.general,k.upInfo.genShort)+term("zhi",k.upName,null,"big")+'<span class="ss-down">'+esc(k.downName)+'</span>'+(k.rel?'<span class="tag'+(k.rel==="賊"?" gold":"")+'">'+(k.rel==="賊"?"下賊上":"上剋下")+'</span>':'<span class="small muted">—</span>')+'</div>'}).join("");
+    return '<div class="ss-ke" data-cap="'+esc("第"+"一二三四"[i]+"課・下神"+k.downName)+'"><span class="lab">第'+"一二三四"[i]+'課</span>'+term("gen",k.upInfo.general,k.upInfo.genShort)+term("zhi",k.upName,null,"big")+'<span class="ss-down">'+esc(k.downName)+'</span>'+(k.rel?'<span class="tag'+(k.rel==="賊"?" gold":"")+'">'+(k.rel==="賊"?"下賊上":"上剋下")+'</span>':'<span class="small muted">—</span>')+'</div>'}).join("");
   var ch=R.chuan.map(function(c,i){
     return '<tr><th>'+term("chuan",String(i),["初傳","中傳","末傳"][i])+'</th><td>'+term("lq",c.liuqin)+'</td><td>'+(c.dun||"空")+'</td><td>'+term("zhi",c.name,null,"big"+(c.kong?" kong":""))+'</td><td>'+term("gen",c.general)+'</td></tr>'}).join("");
   var tm=R.time;
@@ -224,8 +274,8 @@ function qmCompute(d){
 function plText(raw,p){var g=QM.PALACE[p].gua;return raw===5?"中五宮（寄"+g+p+"）":g+p+"宮"}
 function qmRender(R,d){
   var cells=QM_LAYOUT.map(function(n){var p=R.byNo[n];
-    if(n===5)return '<div class="ss-qc mid"><span class="ss-qn">中五</span><span class="ss-qe">'+term("stem",R.center)+'</span><span class="small muted">寄'+QM.PALACE[R.jiPalace].gua+'</span></div>';
-    return '<div class="ss-qc'+(p.kong?" is-kong":"")+'"><span class="ss-qg">'+term("god",p.god)+'</span>'+
+    if(n===5)return '<div class="ss-qc mid" data-cap="中五宮"><span class="ss-qn">中五</span><span class="ss-qe">'+term("stem",R.center)+'</span><span class="small muted">寄'+QM.PALACE[R.jiPalace].gua+'</span></div>';
+    return '<div class="ss-qc'+(p.kong?" is-kong":"")+'" data-cap="'+esc(p.gua+n+"宮・"+p.dir)+'"><span class="ss-qg">'+term("god",p.god)+'</span>'+
       '<span class="ss-qs">'+p.star.map(function(s){return term("star",s,s.slice(1))}).join("")+' '+p.heaven.map(function(s){return term("stem",s,null,"hv")}).join("")+'</span>'+
       '<span class="ss-qd">'+term("door",p.door,p.door.charAt(0))+' '+p.earth.map(function(s){return term("stem",s)}).join("")+'</span>'+
       '<span class="ss-qn">'+p.gua+n+'・'+p.dir+(p.kong?' '+term("kong","空","空","mark"):"")+(p.ma?' '+term("ma","馬","馬","mark"):"")+'</span></div>'}).join("");

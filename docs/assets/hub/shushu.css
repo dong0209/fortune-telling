@@ -42,3 +42,14 @@
 .ss-qc .ss-qn{margin-top:auto;font-size:11.5px;color:var(--muted)}
 .ss-qc .ss-qe .ss-term{font-family:var(--f-display);font-size:22px}
 @media (max-width:480px){.ss-qc{min-height:96px;padding:4px 5px}.ss-qc .ss-qs .ss-term,.ss-qc .ss-qd .ss-term{font-size:15px}.ss-cell .ss-hv .ss-term{font-size:20px}}
+/* 點整格 → 盤下方的大按鈕清單（手機好點） */
+.ss-cell,.ss-qc,.ss-ke{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ss-sel{border-color:var(--gold)!important;box-shadow:0 0 0 1px var(--gold) inset}
+.ss-pick{margin-top:10px;border:1px solid var(--line-gold);border-radius:4px;padding:8px 10px;background:var(--sunk)}
+.ss-pick-h{margin:0 0 6px;font-size:13px;color:var(--gold-bright)}
+.ss-pick-row{display:flex;flex-wrap:wrap;gap:8px}
+.ss-term.ss-chip{font-size:15px;min-height:44px;min-width:56px;padding:6px 14px;border:1px solid var(--line-gold);border-radius:6px;color:var(--ink);background:var(--gold-soft);font-family:inherit}
+.ss-term.ss-chip.on{border-color:var(--gold);color:var(--gold-bright);box-shadow:inset 0 0 0 1px var(--gold)}
+.ss-info{position:relative;padding-right:36px}
+.ss-info-x{position:absolute;right:4px;top:2px;border:0;background:none;color:var(--muted);font-size:24px;line-height:1;cursor:pointer;padding:6px 10px}
+.tscroll .ss-term,.ss-tbl .ss-term{min-height:32px;min-width:28px}

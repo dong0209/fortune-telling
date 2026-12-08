@@ -303,9 +303,10 @@ HUB.register("lots",{title:"求籤擲筊",cat:"divine",icon:"籤",desc:"線上�
     el.insertAdjacentHTML("beforeend",'<section class="panel-box pad">'+(saved.question?'<p class="read">所問：'+esc(saved.question)+'</p>':"")+lotHTML(L0,it0)+lotSource(L0)+'<div class="dv-tail"></div></section>');mountEditor(el.querySelector(".dv-tail"),saved);return}
   el.insertAdjacentHTML("beforeend",'<div class="grid2"><section class="panel-box pad"><h2 style="font-size:18px">擲筊</h2><div class="jiao" id="jB"><i class="flat"></i><i></i></div><p style="text-align:center;margin:0"><b id="jR" style="font-family:var(--f-display);font-size:22px">　</b></p><p class="small muted" id="jT" style="text-align:center;min-height:2.4em"></p><p style="text-align:center"><button class="btn-gold" id="jGo">擲筊</button></p><p class="small muted">一平一凸為聖筊（同意）、兩平為笑筊（笑而不答）、兩凸為陰筊（不同意）。</p></section>'+
     '<section class="panel-box pad" id="lotBox"><h2 style="font-size:18px">求籤</h2><p class="loading">準備籤筒…</p></section></div>');
-  var jB=$("jB");
-  function toss(cb){var r=D.jiaobei();jB.classList.remove("toss");void jB.offsetWidth;jB.classList.add("toss");
-    setTimeout(function(){var is=jB.querySelectorAll("i");is[0].className=r.a?"flat":"";is[1].className=r.b?"flat":"";$("jR").textContent=r.result;$("jT").textContent=r.text;cb&&cb(r)},600)}
+  var jB=$("jB"), busy=false;
+  /* busy：擲筊動畫 0.6 秒與「不是這支籤」等待期間不再接受擲筊，避免連點重複計聖筊；離開頁面後不再更新畫面 */
+  function toss(cb){if(busy)return;busy=true;var r=D.jiaobei();jB.classList.remove("toss");void jB.offsetWidth;jB.classList.add("toss");
+    setTimeout(function(){busy=false;if(!jB.isConnected)return;var is=jB.querySelectorAll("i");is[0].className=r.a?"flat":"";is[1].className=r.b?"flat":"";$("jR").textContent=r.result;$("jT").textContent=r.text;cb&&cb(r)},600)}
   $("jGo").onclick=function(){toss()};
   var L=await HUB.data("lots"), box=$("lotBox");
   if(!L||!L.items||!L.items.length){box.innerHTML='<h2 style="font-size:18px">求籤</h2><p class="notice soft">籤詩資料準備中（需比對兩個以上公有領域來源）。目前可以先用左邊的擲筊問事。</p>';return}
@@ -316,7 +317,7 @@ HUB.register("lots",{title:"求籤擲筊",cat:"divine",icon:"籤",desc:"線上�
     else if(state.step===1){box.innerHTML=head()+'<p class="read">得到聖筊，可以搖籤了。</p><button class="btn-gold" id="lotAct">搖籤筒</button>';
       $("lotAct").onclick=function(){state.no=D.drawLot(L.items.length);state.holy=0;state.step=2;draw()}}
     else if(state.step===2){box.innerHTML=head()+'<p class="lot"><span class="no">第 '+state.no+' 籤</span></p><p class="read">請連擲三次聖筊確認（目前 '+state.holy+'／3）。</p><button class="btn-gold" id="lotAct">擲筊確認</button>';
-      $("lotAct").onclick=function(){toss(function(r){if(r.result==="聖筊"){state.holy++;if(state.holy>=3){state.step=3}draw()}else{box.querySelector(".read").textContent="得到"+r.result+"，表示不是這支籤，請重新搖籤。";state.step=1;setTimeout(draw,1400)}})}}
+      $("lotAct").onclick=function(){toss(function(r){if(r.result==="聖筊"){state.holy++;if(state.holy>=3){state.step=3}draw()}else{box.querySelector(".read").textContent="得到"+r.result+"，表示不是這支籤，請重新搖籤。";state.step=1;busy=true;var b=$("lotAct");if(b)b.disabled=true;setTimeout(function(){busy=false;if(box.isConnected)draw()},1400)}})}}
     else{var it=L.items[state.no-1];
       box.innerHTML=head()+lotHTML(L,it)+'<button class="btn-line" id="lotAct">重新求籤</button>'+lotSource(L)+'<div class="dv-tail"></div>';
       $("lotAct").onclick=function(){state={step:0,no:null,holy:0,q:state.q};draw()};
@@ -436,7 +437,7 @@ function castCompute(p,m,cx){
     var a=cx.yearZhi+1+cx.lm+cx.ld, b=a+hz+1;R=I.meihuaByTime(cx.yearZhi,cx.lm,cx.ld,hz,opt);
     note="時間起卦：年支"+C.ZHI[cx.yearZhi]+"（"+(cx.yearZhi+1)+"）＋農曆 "+cx.lm+" 月＋"+cx.ld+" 日＝"+a+"，取上卦"+I.TRI[m8(a)].n+"；再加"+hn+"＝"+b+"，取下卦"+I.TRI[m8(b)].n+"；"+b+" 除以 6，動爻第 "+R.moving+" 爻";
   }else if(m==="num"){
-    var nums=($(p+"Num").value.match(/\d+/g)||[]).map(Number).filter(function(n){return n>0}).slice(0,3);
+    var nums=($(p+"Num").value.replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248)}).match(/\d+/g)||[]).map(Number).filter(function(n){return n>0}).slice(0,3);
     if(!nums.length)throw new Error("請輸入一到三個正整數");
     var addH=$(p+"NumH").checked;R=I.meihuaByNumbers(nums,hz,{monthZhi:cx.monthZhi,addHour:addH});
     note="報數 "+nums.join("、")+(nums.length===1||(nums.length===2&&addH)?"，加"+hn:"")+"：上卦"+R.hex.upper+"、下卦"+R.hex.lower+"，動爻第 "+R.moving+" 爻";
@@ -544,11 +545,11 @@ HUB.register("liuyao",{title:"六爻占卜",cat:"divine",icon:"爻",desc:"搖錢
   /* 搖錢 */
   var vals=[], auto=null;
   function linesPreview(id,list){$(id).innerHTML=list.map(function(v){return '<i class="ln'+(v%2?"":" yin")+(v===6||v===9?" mv":"")+'"></i>'}).reverse().join("")}
-  function redraw(){linesPreview("lyLines",vals);$("lyProg").textContent=vals.length<6?"第 "+(vals.length+1)+" 次（"+I.POS_NAME[vals.length]+"）":"六爻已成："+vals.map(function(v){return YAO_NAME[v].split(" ")[0]}).join("、");$("lyToss").disabled=$("lyAuto").disabled=vals.length>=6}
+  function redraw(){if(!$("lyLines"))return;linesPreview("lyLines",vals);$("lyProg").textContent=vals.length<6?"第 "+(vals.length+1)+" 次（"+I.POS_NAME[vals.length]+"）":"六爻已成："+vals.map(function(v){return YAO_NAME[v].split(" ")[0]}).join("、");$("lyToss").disabled=$("lyAuto").disabled=vals.length>=6}
   function tossOne(){
     if(vals.length>=6)return;var t=I.tossCoins(), coins=document.querySelectorAll("#lyCoins .coin");
     coins.forEach(function(c,i){c.classList.remove("flip");void c.offsetWidth;c.classList.add("flip");var b=i<t.backs;c.classList.toggle("back",b);c.textContent=b?"背":"字"});
-    vals.push(t.value);setTimeout(function(){redraw();if(vals.length===6)finish(vals.slice(),"coin")},450);
+    vals.push(t.value);var n=vals.length;setTimeout(function(){if(!$("lyLines"))return;redraw();if(n===6&&vals.length===6)finish(vals.slice(),"coin")},450);
   }
   $("lyToss").onclick=tossOne;
   $("lyAuto").onclick=function(){if(auto)return;auto=setInterval(function(){if(vals.length>=6){clearInterval(auto);auto=null;return}tossOne()},520)};
