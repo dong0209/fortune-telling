@@ -396,10 +396,15 @@ function renderUnlock(rep){
 /* ---------- 有結果後把生辰表單收成一行摘要 ---------- */
 function renderFormSum(){
   var example=!!window.SAMPLE||!$("sampleNote").hidden, t=$("noTime").checked||!$("bt").value?"時辰不詳":$("bt").value;
-  var who=window.SAMPLE?"範例・"+esc($("nm").value):example?"範例命盤":"你的命盤";
+  var viewing=STATE.viewing&&!window.SAMPLE;
+  var who=window.SAMPLE?"範例・"+esc($("nm").value):viewing?"命例・"+esc(STATE.viewing):example?"範例命盤":"你的命盤";
   $("formSum").innerHTML='<div><span class="lab">'+who+'</span><b>'+esc($("bd").value.replace(/-/g,"/"))+'　'+t+'</b><span class="small muted">'+esc($("cityInput").value)+'・'+($("gM").checked?"男":"女")+'</span></div>'+
-    '<button type="button" class="btn-line" id="formEdit">'+(example?"換成我的生辰":"修改生辰")+'</button>';
+    '<button type="button" class="btn-line" id="formEdit">'+(example?"換成我的生辰":"修改生辰")+'</button>'+
+    (viewing?'<button type="button" class="btn-line" id="formMine">回到我的命盤</button>':'');
   $("formEdit").addEventListener("click",function(){expandForm(true)});
+  if(viewing)$("formMine").addEventListener("click",backToMine);
+  // 看命例時不顯示「記住我的生辰」，免得把對方存成自己的生辰
+  $("rememberRow").hidden=!STATE.user||!!viewing;
   $("formSum").hidden=false;
   document.querySelector("aside.form").classList.add("collapsed");
 }

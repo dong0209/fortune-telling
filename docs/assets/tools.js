@@ -1,5 +1,5 @@
 /* 互動功能：工具箱、月份詳解、奇門擇時、分享連結、IG 圖卡、登入與贊助 */
-var STATE={rep:null,input:null,user:null,profile:null,birth:null};
+var STATE={rep:null,input:null,user:null,profile:null,birth:null,viewing:null};
 var METHOD_NAME={linepay:"LINE Pay",jkopay:"街口支付",bank:"銀行轉帳"};
 var STATUS_NAME={pending:"待審核",approved:"已開通",rejected:"已退回"};
 function loading(id,text){$(id).innerHTML='<p class="loading">'+(text||"推演中…")+'</p>'}
@@ -53,11 +53,13 @@ async function checkCurrent(){
       '<h3>建議</h3><p>'+esc(r.tip)+'</p>';
   }catch(e){showError("fitOut",e)}
 }
+// 從命例合盤時帶入對方的出生地；手動改了對方資料就清掉，改回沿用本人的出生地
+var SYN_CITY=null;
 async function runSynastry(){
   loading("synOut");
   try{
     var noTime=$("sy-notime").checked;
-    var r=(await API.analyze("synastry",STATE.input,{rel:$("sy-rel").value,name:$("sy-name").value.trim(),date:$("sy-bd").value,time:noTime?"":$("sy-bt").value,noTime:noTime,gender:$("sy-gM").checked?"男":"女"})).result;
+    var r=(await API.analyze("synastry",STATE.input,{rel:$("sy-rel").value,name:$("sy-name").value.trim(),date:$("sy-bd").value,time:noTime?"":$("sy-bt").value,noTime:noTime,gender:$("sy-gM").checked?"男":"女",city:SYN_CITY})).result;
     $("synOut").innerHTML='<div class="fit-now"><div class="big-score"><b class="num">'+r.score+'</b><span>合作契合度</span></div><div style="min-width:0">'+
       '<p style="margin:0 0 6px"><b>'+esc(r.name)+'</b>：日主 '+r.otherDm+'，人類圖 '+r.otherType+'。</p><p class="muted small" style="margin:0">'+esc(r.relText)+'</p></div></div>'+
       listHTML(r.notes)+'<h3>跟'+esc(r.name)+'相處的策略</h3>'+listHTML(r.strategy)+
@@ -103,9 +105,12 @@ function citySearch(q){
   return hits.slice(0,30).map(function(h){return h[1]});
 }
 function setCity(i){$("city").value=String(i);$("cityInput").value=cityLabel(i)}
-function bindCityCombo(){
-  var inp=$("cityInput"), list=$("cityList"), items=[], act=-1;
-  setCity(+$("city").value||0);
+function bindCityCombo(){cityCombo("cityInput","cityList","city")}
+// 出生地搜尋選單：輸入框、選項清單、存編號的隱藏欄位三個 id，生辰表單與命例編輯共用；回傳設定出生地的函式
+function cityCombo(inId,listId,hidId){
+  var inp=$(inId), list=$(listId), hid=$(hidId), items=[], act=-1;
+  function setCity(i){hid.value=String(i);inp.value=cityLabel(i)}
+  setCity(+hid.value||0);
   function close(){list.hidden=true;inp.setAttribute("aria-expanded","false");inp.removeAttribute("aria-activedescendant");act=-1}
   function mark(n){
     act=n;list.querySelectorAll("li").forEach(function(li,j){li.setAttribute("aria-selected",String(j===n))});
@@ -113,7 +118,7 @@ function bindCityCombo(){
   }
   function open(q){
     items=citySearch(q);
-    list.innerHTML=items.length?items.map(function(i,j){var c=CITY_LIST[i];return '<li role="option" id="cityOpt'+j+'" data-i="'+i+'" aria-selected="false">'+esc(c[0])+' <span>'+esc(c[1])+(/[\u3400-\u9fff]/.test(c[0])&&c[2]&&!TW_COUNTY.test(c[1])?" · "+esc(c[2]):"")+'</span></li>'}).join(""):'<li class="none">找不到這個地點，請改輸入鄰近的大城市</li>';
+    list.innerHTML=items.length?items.map(function(i,j){var c=CITY_LIST[i];return '<li role="option" id="'+listId+'Opt'+j+'" data-i="'+i+'" aria-selected="false">'+esc(c[0])+' <span>'+esc(c[1])+(/[\u3400-\u9fff]/.test(c[0])&&c[2]&&!TW_COUNTY.test(c[1])?" · "+esc(c[2]):"")+'</span></li>'}).join(""):'<li class="none">找不到這個地點，請改輸入鄰近的大城市</li>';
     list.hidden=false;inp.setAttribute("aria-expanded","true");mark(items.length&&q?0:-1);
   }
   function pick(n){if(items[n]==null)return;setCity(items[n]);close()}
@@ -122,11 +127,12 @@ function bindCityCombo(){
   inp.addEventListener("keydown",function(e){
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();if(list.hidden)open(inp.value);var n=act+(e.key==="ArrowDown"?1:-1);mark(Math.max(0,Math.min(items.length-1,n)))}
     else if(e.key==="Enter"&&!list.hidden){e.preventDefault();pick(act>=0?act:0)}
-    else if(e.key==="Escape"&&!list.hidden){e.preventDefault();close();setCity(+$("city").value)}
+    else if(e.key==="Escape"&&!list.hidden){e.preventDefault();close();setCity(+hid.value)}
   });
   list.addEventListener("mousedown",function(e){e.preventDefault();var li=e.target.closest("li[data-i]");if(li)pick([].indexOf.call(list.children,li))});
   // 離開欄位時沒有選擇新地點，就恢復成目前選定的出生地
-  inp.addEventListener("blur",function(){close();setCity(+$("city").value)});
+  inp.addEventListener("blur",function(){close();setCity(+hid.value)});
+  return setCity;
 }
 function applyParams(){
   var p=new URLSearchParams(location.search);if(!p.get("b"))return false;
@@ -287,7 +293,7 @@ async function runDivine(){
   var tier=STATE.rep?STATE.rep.tier:"free", saved=loadDivine();
   if(tier==="free"&&saved){renderDivine(saved,'今天已經起過一卦，這是今天的卦。明天再來，或付費版不限次數（'+upLink("paid","了解付費版")+'）。');return}
   loading("dvOut","起卦中…");
-  try{var d=(await API.analyze("divine",STATE.input,{question:$("dvQ").value})).result;renderDivine(d);
+  try{var d=(await API.analyze("divine",STATE.input,{question:$("dvQ").value})).result;renderDivine(d);saveDivination(d);
     try{localStorage.setItem(divKey(),JSON.stringify(d))}catch(e){}}
   catch(e){showError("dvOut",e)}
 }
@@ -304,6 +310,7 @@ function bindTools(){
   $("offerForm").addEventListener("submit",function(e){e.preventDefault();compareOffers()});
   $("fitForm").addEventListener("submit",function(e){e.preventDefault();checkCurrent()});
   $("synForm").addEventListener("submit",function(e){e.preventDefault();runSynastry()});
+  ["sy-bd","sy-bt","sy-notime","sy-gF","sy-gM"].forEach(function(id){$(id).addEventListener("change",function(){SYN_CITY=null})});
   $("sy-notime").addEventListener("change",function(){$("sy-bt").disabled=this.checked});
   $("noTime").addEventListener("change",function(){$("bt").disabled=this.checked;$("solar").disabled=this.checked});
   $("btnShare").addEventListener("click",copyShare);

@@ -63,7 +63,7 @@ async function loadSample(tier){
   var res, S;
   try{res=await fetch("assets/sample/"+tier+".json");if(!res.ok)throw 0;S=await res.json()}
   catch(e){$("verdictBlock").innerHTML='<p class="err">範例報告載入失敗，請重新整理頁面。</p>';return}
-  SAMPLE=S;SAMPLE.defaultSystems={free:["bazi"],paid:["bazi","ziwei"],vip:["bazi","ziwei","astro","iching","meihua"]}[tier];
+  STATE.viewing=null;SAMPLE=S;SAMPLE.defaultSystems={free:["bazi"],paid:["bazi","ziwei"],vip:["bazi","ziwei","astro","iching","meihua"]}[tier];
   API.analyze=sampleAnalyze;
   var q=new URLSearchParams(location.search);q.set("sample",tier);history.replaceState(null,"","?"+q+location.hash);
   $("sampleNote").hidden=true;$("sampleBar").hidden=false;

@@ -23,8 +23,9 @@ async function run(){
 async function refreshAccount(){
   try{STATE.user=await API.user();STATE.profile=STATE.user?await API.profile():null}catch(e){STATE.profile=null}
   try{STATE.birth=STATE.user?await API.birth():null}catch(e){STATE.birth=null}
-  $("rememberRow").hidden=!STATE.user;if(!STATE.user)$("remember").checked=false;
+  $("rememberRow").hidden=!STATE.user||!!STATE.viewing;if(!STATE.user){$("remember").checked=false;STATE.viewing=null}
   renderAccount();
+  loadCases();loadDivs();
 }
 // 帳號裡記住的生辰：填回表單並勾選「記住」。每次載入頁面只帶入一次，免得蓋掉正在修改的內容；
 // 分享連結與範例報告優先，「記住」也不勾，免得按下推演時把別人的生辰存進自己的帳號

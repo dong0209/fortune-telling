@@ -442,19 +442,20 @@ footer nav{display:flex;gap:16px}
 .lock-links a{color:var(--muted)}
 
 /* ---------- 模式頁籤、籤筒目錄、卦象（nav.js） ---------- */
-main[data-mode="today"]>[data-sec="report"],main[data-mode="report"]>[data-sec="today"]{display:none}
+main:not([data-mode="report"])>[data-sec="report"],main:not([data-mode="today"])>[data-sec="today"],main:not([data-mode="cases"])>[data-sec="cases"]{display:none}
 main[data-mode="today"]>#divineBlock{order:1}
 main>section{scroll-margin-top:16px}
 .gua{width:16px;height:16px;stroke:currentColor;stroke-width:2.6;flex:none}
 .eyebrow .gua{width:15px;height:15px;color:var(--gold);vertical-align:-2px;margin-right:8px}
 /* 令牌式模式頁籤 */
-.mode-tabs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .mode-tabs button{position:relative;display:flex;gap:14px;align-items:center;text-align:left;padding:14px 18px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--muted);overflow:hidden;min-width:0}
 .mode-tabs button::before{content:"";position:absolute;inset:4px;border:1px solid rgba(217,181,106,.12);border-radius:2px;pointer-events:none}
 .mode-tabs .emb{width:58px;height:58px;flex:none;overflow:visible}
 .emb .o,.emb .i{fill:none;stroke:var(--line-gold);stroke-width:.8}.emb line{stroke:var(--line-gold);stroke-width:.8}
 .emb .dip polyline{fill:none;stroke:var(--gold);stroke-width:.8;opacity:.6}.emb .dip circle,.emb .sun{fill:var(--gold-bright)}
 .emb text{fill:var(--gold-bright);font-family:var(--f-display);font-weight:900;font-size:13px;text-anchor:middle}
+.emb text.big{font-size:20px}
 .mode-tabs b{display:block;font-family:var(--f-display);font-size:19px;letter-spacing:.18em;color:var(--ink)}
 .mode-tabs small{display:block;font-size:12px;letter-spacing:.06em;margin-top:2px}
 .mode-tabs small i{font-style:normal;font-family:var(--f-mono);color:var(--gold-bright)}
@@ -484,7 +485,7 @@ main>section{scroll-margin-top:16px}
 .chip-nav{display:none}
 @media (max-width:880px){
   .qian{display:none}
-  .mode-tabs{gap:8px}.mode-tabs button{padding:10px;gap:8px}.mode-tabs .emb{width:42px;height:42px}.mode-tabs b{font-size:16px;letter-spacing:.1em}.mode-tabs small{font-size:11px;letter-spacing:0}
+  .mode-tabs{gap:6px}.mode-tabs button{padding:10px 6px;gap:4px;flex-direction:column;text-align:center}.mode-tabs .emb{width:38px;height:38px}.mode-tabs b{font-size:15px;letter-spacing:.08em}.mode-tabs small{font-size:10.5px;letter-spacing:0}
   .chip-nav:not([hidden]){display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;z-index:5;margin:0 -16px;padding:10px 16px;background:rgba(5,7,15,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line-gold);scrollbar-width:none}
   .chip-nav::-webkit-scrollbar{display:none}
   .chip-nav a{flex:none;display:flex;align-items:center;gap:6px;font-family:var(--f-display);font-weight:700;font-size:14px;letter-spacing:.12em;padding:5px 12px;border:1px solid var(--line);border-radius:2px;color:var(--muted);text-decoration:none}
@@ -492,3 +493,39 @@ main>section{scroll-margin-top:16px}
   .chip-nav a.on{border-color:var(--gold);color:var(--gold-bright);background:var(--gold-soft);box-shadow:0 0 12px rgba(217,181,106,.25)}
   main>section{scroll-margin-top:68px}
 }
+
+/* ---------- 命例簿與問卦紀錄（cases.js） ---------- */
+.cases-empty{text-align:center;padding:12px 0}
+.cases-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cases-bar input[type=search]{flex:1;min-width:180px}
+.cases-bar select{width:auto}
+.case-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.cases-count{margin:10px 0 0}
+.case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:8px}
+.case-card{border:1px solid var(--line);border-radius:4px;padding:14px;background:var(--sunk);min-width:0;display:flex;flex-direction:column;gap:4px}
+.case-card header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.case-card header b{font-family:var(--f-display);font-size:17px}
+.case-card p{margin:0}
+.case-tag-line{color:var(--gold)}
+.case-tl{list-style:none;margin:4px 0 0;padding:0 0 0 10px;border-left:1px solid var(--line-gold);font-size:12.5px}
+.case-tl .num{color:var(--gold);margin-right:6px}
+.case-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.case-acts .btn-gold{padding:7px 14px;font-size:13px;letter-spacing:.1em}
+dialog.case-dlg{width:min(600px,calc(100vw - 32px))}
+.case-dlg textarea{resize:vertical}
+.ce-events{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.ce-ev{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:6px;align-items:center}
+@media (max-width:460px){.ce-ev{grid-template-columns:minmax(0,1fr) auto}.ce-ev input[type=text]{grid-column:1/-1;grid-row:2}}
+.dv-hist{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.dv-hist-head{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.dv-hist-head h3{font-size:16px}
+.dv-hist-head input{flex:1;min-width:160px;margin-left:auto}
+.dv-list{list-style:none;margin:10px 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.dv-list li{border:1px solid var(--line);border-radius:4px;padding:10px 12px;background:var(--sunk)}
+.dv-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dv-row b{font-family:var(--f-display);font-weight:700}
+.dv-row .btn-text{padding:2px 4px}
+.dv-row .btn-text:first-of-type{margin-left:auto}
+.dv-outcome{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.dv-outcome .chip{font-size:12.5px;padding:3px 10px}
+.dv-outcome input{flex:1;min-width:160px;font-size:13px;padding:5px 8px}
