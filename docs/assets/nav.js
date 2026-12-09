@@ -1,5 +1,5 @@
-/* 模式頁籤（我的命盤／今日）、籤筒目錄與區塊卦象
- * 「我的命盤」是看一次的完整報告，「今日」是每天回來看的運勢與一卦；排過自己生辰的人再回來時，預設先看今日。
+/* 模式頁籤（我的命盤／今日／命例簿）、籤筒目錄與區塊卦象
+ * 「我的命盤」是看一次的完整報告，「今日」是每天回來看的運勢與一卦，「命例簿」是存下來的其他人（cases.js）；排過自己生辰的人再回來時，預設先看今日。
  * 區塊屬於哪個模式、配哪個卦，寫在 index.html 各 section 的 data-sec、data-gua。 */
 
 // 卦象由下往上：1＝陽爻、0＝陰爻
@@ -34,13 +34,14 @@ function renderNav(rep){
   var d=rep.today&&rep.today[0];
   $("modeTabs").innerHTML='<button type="button" role="tab" data-m="report">'+emblem(DIPPER_SVG)+'<span><b>我的命盤</b><small>一生之局・看一次</small></span></button>'+
     '<button type="button" role="tab" data-m="today">'+emblem(d?'<text x="30" y="29">'+d.gz[0]+'</text><text x="30" y="43">'+d.gz[1]+'</text>':'<circle cx="30" cy="30" r="6" class="sun"/>')+
-    '<span><b>今日</b><small>'+(d?d.gz+'日・職場指數 <i>'+d.score+'</i>':'今日宜忌')+'</small></span></button>';
+    '<span><b>今日</b><small>'+(d?d.gz+'日・職場指數 <i>'+d.score+'</i>':'今日宜忌')+'</small></span></button>'+
+    '<button type="button" role="tab" data-m="cases">'+emblem('<text x="30" y="36" class="big">例</text>')+'<span><b>命例簿</b><small></small></span></button>';
   $("modeTabs").hidden=false;
   $("modeTabs").querySelectorAll("button").forEach(function(b){b.addEventListener("click",function(){
     setMode(b.dataset.m);var top=$("modeTabs").getBoundingClientRect().top;if(top<0)$("modeTabs").scrollIntoView({block:"start"})})});
   // 天機總斷每次重繪，其餘區塊的卦象只加一次
   document.querySelectorAll("#main [data-gua]").forEach(function(s){var e=s.querySelector(".eyebrow");if(e&&!e.querySelector(".gua"))e.insertAdjacentHTML("afterbegin",guaSVG(s.dataset.gua))});
-  setMode(NAV.mode);
+  setMode(NAV.mode);updateCaseTab();
 }
 
 function setMode(m){

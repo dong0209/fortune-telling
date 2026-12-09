@@ -620,8 +620,9 @@ function actSynastry(R,p,raw){
   var bd=parseISO(p.date);if(!bd||bd.getFullYear()<1920||bd>new Date())throw bad("請輸入對方 1920 年以後的出生日期。");
   var noTime=!!p.noTime||!p.time, t=String(p.time||"12:00").split(":").map(Number);
   if(!noTime&&!(t[0]>=0&&t[0]<=23&&t[1]>=0&&t[1]<=59))throw bad("對方出生時間格式錯誤");
-  // 對方也走 normInput，才會有 utcMs、真太陽時與夏令時間換算；出生地不知道，沿用本人的出生地
-  var other=normInput({date:iso(bd),time:noTime?null:pad2(t[0])+":"+pad2(t[1]),noTime:noTime,gender:p.gender,city:raw.city,solar:raw.solar});
+  // 對方也走 normInput，才會有 utcMs、真太陽時與夏令時間換算；沒給對方出生地（例如從表單手動輸入）就沿用本人的
+  var city=p.city!=null&&p.city!==""&&Number.isInteger(+p.city)?+p.city:raw.city;
+  var other=normInput({date:iso(bd),time:noTime?null:pad2(t[0])+":"+pad2(t[1]),noTime:noTime,gender:p.gender,city:city,solar:raw.solar});
   var rel_=STRAT[p.rel]?p.rel:"主管", nm=String(p.name||"").slice(0,12)||"對方", S=synastry(R,other), notes=S.notes.slice();
   if(S.em.length)notes.push("人類圖電磁通道 "+S.em.map(function(c){return c[0]+"–"+c[1]}).join("、")+"：你們各持一半，湊在一起會互相吸引、激出火花");
   if(S.comp.length)notes.push("人類圖共有通道 "+S.comp.map(function(c){return c[0]+"–"+c[1]}).join("、")+"：做事方式相近，合作安心");

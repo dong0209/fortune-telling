@@ -85,6 +85,7 @@
         <button class="btn-gold" type="submit" id="dvGo">起卦</button>
       </form>
       <div id="dvOut" aria-live="polite"></div>
+      <div id="dvHist" class="dv-hist"></div>
     </section>
 
     <section class="block panel-box" id="compareBlock" data-sec="report" data-gua="離">
@@ -214,8 +215,50 @@
       <div class="panel" role="tabpanel" id="p-qimen" hidden></div>
       <div class="panel" role="tabpanel" id="p-hd" hidden></div>
     </section>
+
+    <section class="block panel-box" id="casesBlock" data-sec="cases" data-gua="兌">
+      <p class="eyebrow"><span>命例</span>Case Book</p>
+      <h2>命例簿</h2>
+      <p class="muted small" style="margin:0 0 12px">把家人、主管、同事、客戶的生辰存起來，隨時排盤、合盤，並記下他們人生的轉折，日後對照命盤驗證。</p>
+      <div id="casesArea"></div>
+    </section>
   </main>
 </div>
+
+<dialog id="caseDlg" class="case-dlg" aria-labelledby="caseTitle">
+  <div class="dlg-head"><h3 id="caseTitle">新增命例</h3><button type="button" class="btn-text" data-close>關閉</button></div>
+  <form id="caseForm" novalidate>
+    <input type="hidden" id="ceId">
+    <div class="row2">
+      <div class="field"><label for="ceLabel">稱呼</label><input type="text" id="ceLabel" maxlength="20" required placeholder="例如 王經理、媽媽"></div>
+      <div class="field"><label for="ceRel">關係</label><select id="ceRel"><option>家人</option><option>朋友</option><option>主管</option><option>老闆</option><option>同事</option><option>下屬</option><option>客戶</option><option>名人</option><option>自己</option><option>其他</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="ceGroup">分組（選填）</label><input type="text" id="ceGroup" maxlength="20" list="ceGroups" placeholder="例如 公司、大學同學"><datalist id="ceGroups"></datalist></div>
+      <div class="field"><label for="ceTags">標籤（選填，用逗號分隔）</label><input type="text" id="ceTags" maxlength="120" placeholder="例如 工程師, 創業"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label for="ceDate">出生日期（國曆）</label><input type="date" id="ceDate" min="1920-01-01" max="2025-12-31" required></div>
+      <div class="field"><label for="ceTime">出生時間</label><input type="time" id="ceTime"></div>
+    </div>
+    <label class="check"><input type="checkbox" id="ceNoTime">不確定出生時間</label>
+    <div class="row2">
+      <div class="field"><span class="lab">性別</span><div class="seg"><label><input type="radio" name="ce-g" id="ceF" value="女" checked>女</label><label><input type="radio" name="ce-g" id="ceM" value="男">男</label></div></div>
+      <div class="field"><label for="ceName">姓名（選填，姓名學用）</label><input type="text" id="ceName" maxlength="5"></div>
+    </div>
+    <div class="field"><label for="ceCityInput">出生地</label>
+      <div class="combo"><input type="text" id="ceCityInput" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ceCityList" autocomplete="off" spellcheck="false" placeholder="輸入縣市、鄉鎮或城市">
+        <ul id="ceCityList" role="listbox" aria-label="出生地選項" hidden></ul></div>
+      <input type="hidden" id="ceCity" value="0"></div>
+    <label class="check"><input type="checkbox" id="ceSolar" checked>以真太陽時排盤（建議）</label>
+    <div class="field"><label for="ceNote">備註（選填）</label><textarea id="ceNote" rows="2" maxlength="500"></textarea></div>
+    <div class="field"><span class="lab">人生時間軸（選填）：轉職、升遷、創業等事件，日後對照命盤驗證</span>
+      <div id="ceEvents" class="ce-events"></div>
+      <button type="button" class="btn-line" id="ceAddEvent">新增一筆事件</button></div>
+    <p class="err" id="ceErr" role="alert" hidden></p>
+    <div class="dlg-actions"><button class="btn-gold" type="submit" id="ceSave">儲存</button></div>
+  </form>
+</dialog>
 
 <dialog id="loginDlg" aria-labelledby="loginTitle">
   <div class="dlg-head"><h3 id="loginTitle">登入／註冊</h3><button type="button" class="btn-text" data-close>關閉</button></div>
@@ -253,6 +296,7 @@
 <script src="assets/nav.js"></script>
 <script src="assets/tools.js"></script>
 <script src="assets/sample.js"></script>
+<script src="assets/cases.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

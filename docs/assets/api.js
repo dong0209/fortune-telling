@@ -47,6 +47,44 @@ var API=(function(){
       var u=await this.user();if(!u)return;
       var r=await sb.from("birth_profiles").delete().eq("user_id",u.id);fail(r.error);
     },
+    // 命例簿：只有本人讀得到（cases 的資料列權限）。資料表欄位 ↔ 前端欄位（與 readInput 相同的生辰欄位，加上稱呼等）
+    cases:{
+      fromRow:function(r){return {id:r.id,label:r.label,relation:r.relation,group:r.group_name||"",tags:r.tags||[],note:r.note||"",events:r.events||[],deletedAt:r.deleted_at,updatedAt:r.updated_at,
+        date:r.birth_date,time:r.no_time||!r.birth_time?null:r.birth_time.slice(0,5),noTime:r.no_time,gender:r.gender,city:r.city,name:r.name||"",solar:r.solar}},
+      toRow:function(c){return {label:c.label,relation:c.relation,group_name:c.group||null,tags:c.tags||[],note:c.note||null,events:c.events||[],
+        birth_date:c.date,birth_time:c.noTime?null:c.time,no_time:!!c.noTime,gender:c.gender,city:c.city,name:c.name||null,solar:c.solar!==false,updated_at:new Date().toISOString()}},
+      async list(){
+        var u=await API.user();if(!u)return [];
+        var r=await sb.from("cases").select("*").eq("user_id",u.id).order("updated_at",{ascending:false});fail(r.error);
+        return r.data.map(this.fromRow);
+      },
+      async save(c){
+        var u=await API.user();if(!u)throw new Error("請先登入");
+        var row=this.toRow(c), r;
+        if(c.id)r=await sb.from("cases").update(row).eq("id",c.id).eq("user_id",u.id);
+        else{row.user_id=u.id;r=await sb.from("cases").insert(row)}
+        fail(r.error);
+      },
+      async softDelete(id){var r=await sb.from("cases").update({deleted_at:new Date().toISOString()}).eq("id",id);fail(r.error)},
+      async restore(id){var r=await sb.from("cases").update({deleted_at:null}).eq("id",id);fail(r.error)},
+      async destroy(id){var r=await sb.from("cases").delete().eq("id",id);fail(r.error)},
+      // 最近刪除超過 30 天的命例永久刪除
+      async purgeOld(){var u=await API.user();if(!u)return;var r=await sb.from("cases").delete().eq("user_id",u.id).lt("deleted_at",new Date(Date.now()-30*864e5).toISOString());fail(r.error)}
+    },
+    // 問卦紀錄：每次起卦的問題與結果，事後回填應驗（hit／partial／miss）與心得
+    divs:{
+      async list(){
+        var u=await API.user();if(!u)return [];
+        var r=await sb.from("divinations").select("id,question,result,outcome,outcome_note,created_at").eq("user_id",u.id).is("deleted_at",null).order("created_at",{ascending:false}).limit(500);fail(r.error);
+        return r.data;
+      },
+      async add(question,result){
+        var u=await API.user();if(!u)return null;
+        var r=await sb.from("divinations").insert({user_id:u.id,question:question,result:result}).select("id,question,result,outcome,outcome_note,created_at").single();fail(r.error);return r.data;
+      },
+      async mark(id,outcome,note){var r=await sb.from("divinations").update({outcome:outcome||null,outcome_note:note||null}).eq("id",id);fail(r.error)},
+      async remove(id){var r=await sb.from("divinations").delete().eq("id",id);fail(r.error)}
+    },
     async plans(){need();var r=await sb.from("plans").select("*").order("sort");fail(r.error);return r.data},
     async submitPayment(o){
       var u=await this.user();if(!u)throw new Error("請先登入");

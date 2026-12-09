@@ -1,7 +1,7 @@
 // 會員等級：免費版拿不到付費內容，付費版拿不到 VIP 功能
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { engine, NOW, report } from "./engine.mjs";
+import { cityIndex, engine, NOW, report } from "./engine.mjs";
 
 const INPUT = { date: "1993-08-12", time: "09:40", city: 0, gender: "女", q: "move", yrs: 1 };
 
@@ -105,4 +105,9 @@ test("VIP 主管／同事合盤可以算出結果（對方時間不詳、有時�
     assert.equal(r.noTime, !p.time);
   }
   assert.throws(() => syn({ date: "1900-01-01", noTime: true }), (e) => e.code === "bad_request");
+  // 從命例合盤時帶入對方的出生地：時間不詳時以當地中午排盤，出生地不同，結果就不同
+  const here = syn({ date: "1990-11-20", time: "06:10", gender: "女" });
+  const ny = syn({ date: "1990-11-20", time: "06:10", gender: "女", city: cityIndex("紐約") });
+  assert.notDeepEqual(here, ny, "對方出生地應影響合盤結果");
+  assert.deepEqual(syn({ date: "1990-11-20", time: "06:10", gender: "女", city: "" }), here, "空白出生地沿用本人的");
 });
